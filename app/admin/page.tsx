@@ -9,9 +9,11 @@ import { AdminCrm } from "@/components/admin-crm";
 import { AdminPostSale } from "@/components/admin-post-sale";
 import { AdminOrders } from "@/components/admin-orders";
 import { liveStoreEnabled } from "@/lib/store-public";
-import { AdminSupportSettings } from "@/components/admin-help";
+import { AdminSupportSettings, AdminHelpShortcut } from "@/components/admin-help";
 import {leadIdPattern} from "@/lib/editorial-workspace";
-import { AdminOverview } from "@/components/admin-overview";
+import { AdminDailyOverview } from "@/components/admin-daily-overview";
+import { AdminProjects } from "@/components/admin-projects";
+import { BookIdentity,CoverField } from "@/components/admin-quick-fields";
 import { AdminShell, AdminHeading, adminTabs, type AdminTab } from "@/components/admin-shell";
 import { BrandSeal } from "@/components/brand-seal";
 
@@ -29,6 +31,15 @@ const inputClass = "mt-1 w-full rounded-xl border border-ink/20 bg-white px-3 py
 const button = "rounded-full bg-vinho px-5 py-3 text-sm font-medium text-white hover:bg-vinho-soft";
 const card = "rounded-3xl border border-ink/10 bg-almond-lift p-5 shadow-lift sm:p-7";
 const messages: Record<string, string> = {
+  "stock-saved":"Estoque atualizado com sucesso.",
+  "stock-invalid":"Informe a quantidade disponível de exemplares.",
+  "cover-invalid":"Escolha uma capa JPG, PNG ou WebP de até 2 MB.",
+  "cover-error":"Não foi possível enviar a imagem da capa. Tente novamente.",
+  "project-invalid":"Confira os dados e o prazo do projeto.",
+  "project-error":"Não foi possível salvar o projeto.",
+  "project-stale":"O projeto foi atualizado. Confira os dados antes de editar.",
+  "project-duplicate":"Já existe um projeto para este atendimento.",
+  "project-saved":"Projeto editorial salvo.",
   "login-error": "Não foi possível entrar. Confira seu e-mail e senha.",
   "email-sent":"Link de acesso solicitado. Confira sua caixa de entrada e abra o link no mesmo navegador.",
   "email-access-error":"Não foi possível solicitar ou confirmar o acesso. Confira o e-mail autorizado e tente novamente.",
@@ -72,24 +83,28 @@ function Field({ name, label, value, required = false, type = "text", placeholde
 function ProductForm({ product }: { product?: Product }) {
   return <AdminMutationForm operation="saveProduct" className="mt-5 space-y-4">
     {product && <><input type="hidden" name="id" value={product.id} /><input type="hidden" name="version" value={product.updated_at} /></>}
+    <h3 className="font-sans text-base font-semibold text-vinho">1. Dados do livro</h3>
     <div className="grid gap-4 sm:grid-cols-2">
-      <Field name="title" label="Título do livro" value={product?.title} required />
+      <BookIdentity title={product?.title??""} slug={product?.slug??""}/>
       <Field name="author" label="Autoria" value={product?.author} required />
-      <Field name="slug" label="Identificador (sem acentos ou espaços)" placeholder="nome-do-livro" value={product?.slug} required />
       <Field name="isbn" label="ISBN (opcional)" value={product?.isbn} />
     </div>
     <label className="block text-sm font-medium">Sinopse<textarea name="description" className={`${inputClass} min-h-24`} defaultValue={product?.description} /></label>
-    <Field name="cover_url" label="Endereço da capa oficial" placeholder="https://… ou /imagens/…" value={product?.cover_url} />
+    <CoverField current={product?.cover_url??null}/>
+    <h3 className="border-t border-ink/10 pt-4 font-sans text-base font-semibold text-vinho">2. Preço e estoque</h3>
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
       <Field name="price" label="Preço (R$)" placeholder="49,90" value={product?.price_cents ? (product.price_cents / 100).toFixed(2) : ""} />
       <Field name="stock" label="Estoque disponível" type="number" min={0} step="1" value={product?.stock ?? 0} required />
+    </div>
+    <h3 className="border-t border-ink/10 pt-4 font-sans text-base font-semibold text-vinho">3. Medidas para calcular frete</h3><p className="text-xs text-ink/65">Considere o exemplar com a embalagem de postagem. Se ainda não souber, deixe como rascunho.</p>
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
       <Field name="weight_g" label="Peso (g)" type="number" min={1} step="1" value={product?.weight_g} />
       <Field name="width_mm" label="Largura (mm)" type="number" min={1} step="1" value={product?.width_mm} />
       <Field name="height_mm" label="Espessura (mm)" type="number" min={1} step="1" value={product?.height_mm} />
       <Field name="length_mm" label="Comprimento (mm)" type="number" min={1} step="1" value={product?.length_mm} />
     </div>
-    <label className="block text-sm font-medium">Situação<select name="status" defaultValue={product?.status ?? "draft"} className={inputClass}><option value="draft">Rascunho</option><option value="active">Ativo no cadastro</option><option value="archived">Arquivado</option></select></label>
-    <label className="flex items-start gap-3 text-sm leading-relaxed"><input name="published" type="checkbox" defaultChecked={product?.published ?? false} className="mt-1 size-4 accent-vinho"/><span>Publicar livro no catálogo comercial (apenas se estiver ativo e com informações oficiais).</span></label>
+    <h3 className="border-t border-ink/10 pt-4 font-sans text-base font-semibold text-vinho">4. Disponibilidade na loja</h3>
+    <label className="block text-sm font-medium">Situação<select name="availability" defaultValue={product?.published?"published":product?.status??"draft"} className={inputClass}><option value="draft">Rascunho — ainda estou preenchendo</option><option value="active">Pronto — não exibir na loja</option><option value="published">Publicar na livraria</option><option value="archived">Arquivar</option></select></label>
     <p className="text-sm leading-relaxed text-ink/65">{liveStoreEnabled()?"Títulos publicados e com estoque ficam disponíveis na livraria.":"A compra permanece desabilitada até a ativação da loja."}</p>
     <AdminSubmit className={button}>{product ? "Salvar alterações" : "Cadastrar livro"}</AdminSubmit>
   </AdminMutationForm>;
@@ -117,8 +132,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   </section>;
 
   const banner=notice&&<div role="status" className="mb-5 rounded-xl border border-vinho/15 bg-white p-4 text-sm text-vinho">{notice}{mensagem==="maintenance-saved" && /^\d{1,6}$/.test(liberadas??"") && /^\d{1,6}$/.test(revisao??"") && <p className="mt-1">Reservas liberadas: {liberadas} · Aguardam conciliação: {revisao}.</p>}</div>;
-  const wrap=(content:React.ReactNode)=><AdminShell tab={tab} email={access.user.email??""} help={<Link href="/admin?aba=configuracoes#suporte" className="inline-flex min-h-11 items-center rounded-lg border border-vinho/20 px-3 text-xs font-semibold text-vinho">Ajuda</Link>}>{banner}<Suspense key={tab+":"+(origem??"")+":"+(status??"")+":"+(busca??"")+":"+(pagina??"")+":"+(foco??"")+":"+(ficha??"")+":"+(modo??"")+":"+(periodo??"")} fallback={<div role="status" className="admin-card p-6"><p className="text-sm font-medium text-vinho">Carregando informações…</p><div className="mt-4 h-24 animate-pulse rounded-xl bg-almond-deep motion-reduce:animate-none"/></div>}>{content}</Suspense></AdminShell>;
-  if(tab==="visao"||tab==="notificacoes")return wrap(<AdminOverview client={access.client} notifications={tab==="notificacoes"}/>);
+  const wrap=(content:React.ReactNode)=><AdminShell tab={tab} email={access.user.email??""} help={<Suspense fallback={<Link href="/admin?aba=configuracoes#suporte" className="admin-secondary">Ajuda</Link>}><AdminHelpShortcut client={access.client}/></Suspense>}>{banner}<Suspense key={tab+":"+(origem??"")+":"+(status??"")+":"+(busca??"")+":"+(pagina??"")+":"+(foco??"")+":"+(ficha??"")+":"+(modo??"")+":"+(periodo??"")} fallback={<div role="status" className="admin-card p-6"><p className="text-sm font-medium text-vinho">Carregando informações…</p><div className="mt-4 h-24 animate-pulse rounded-xl bg-almond-deep motion-reduce:animate-none"/></div>}>{content}</Suspense></AdminShell>;
+  if(tab==="visao"||tab==="notificacoes")return wrap(<AdminDailyOverview client={access.client} notifications={tab==="notificacoes"} focus={foco} page={pagina}/>);
+  if(tab==="projetos")return wrap(<AdminProjects client={access.client} record={ficha} source={origem} status={status} search={busca} page={pagina}/>);
   if(tab==="interessados")return wrap(<AdminCrm client={access.client} source={aba==="coautorias"?"coautoria":origem} status={status} search={busca} page={pagina} focus={foco} record={ficha}/>);
   if(tab==="pos-venda")return wrap(<AdminPostSale client={access.client} status={status} source={origem} search={busca} page={pagina} focus={foco} record={ficha}/>);
   if(tab==="pedidos"){
@@ -143,13 +159,13 @@ async function CatalogTab({client,focus,record}:{client:SupabaseClient;focus?:st
    console.info("[admin-perf] catalog_detail_ms="+Math.round(performance.now()-started));
    return <section id="catalogo">{title}<Link href={base} className="admin-secondary mb-4">← Voltar ao catálogo</Link>{result.error||!result.data?<div className="admin-card p-6"><p role="alert">Livro não encontrado ou indisponível.</p></div>:<div className={card}><h2 className="font-sans text-lg font-semibold text-vinho">{result.data.title}</h2><ProductForm product={result.data as Product}/></div>}</section>;
  }
- let query=client.from("store_products").select("id,title,author,price_cents,stock,status,published",{count:"exact"}).order("created_at",{ascending:false});
+ let query=client.from("store_products").select("id,title,author,price_cents,stock,status,published,updated_at",{count:"exact"}).order("created_at",{ascending:false});
  if(focus==="estoque")query=query.eq("status","active").eq("published",true).lte("stock",3);
  const catalog=await query.limit(100);
  console.info("[admin-perf] catalog_ms="+Math.round(performance.now()-started));
  const products=catalog.data??[];
  return <section id="catalogo">{title}{focus==="estoque"&&<div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 p-4 text-sm"><p>Filtro: livros publicados com estoque baixo (até 3 exemplares).</p><Link href={base} className="font-medium text-vinho underline">Ver todos</Link></div>}<p className="mb-5 rounded-xl border border-khaki/40 bg-almond-lift p-4 text-sm leading-relaxed"><strong>Preparação da loja:</strong> cadastre apenas títulos cuja venda foi autorizada pela Casa. {liveStoreEnabled()?"A loja está habilitada.":"O pagamento real segue desligado."}</p>
  <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-semibold text-ink/65">{catalog.error?"Livros indisponíveis":`${catalog.count??0} título(s)`}{products.length===100?" · exibindo os 100 mais recentes":""}</p><Link href={base+"&ficha=novo"} className="admin-primary">+ Cadastrar novo livro</Link></div>
- {catalog.error?<p role="alert" className="admin-card p-6 text-sm text-vinho">Não foi possível carregar o catálogo.</p>:products.length===0?<div className="admin-card p-6 text-sm text-ink/70">{focus==="estoque"?"Nenhum livro publicado com estoque baixo.":"Nenhum livro comercial cadastrado. Comece pelo primeiro título com dados oficiais."}</div>:<div className="admin-card overflow-hidden divide-y divide-ink/10">{products.map(product=><Link key={product.id} href={base+"&ficha="+product.id} className="grid gap-3 px-4 py-5 hover:bg-almond/70 sm:px-5 md:grid-cols-[1.25fr_1fr_auto] md:items-center"><div className="min-w-0"><p className="break-words font-semibold text-vinho">{product.title}</p><p className="mt-1 text-xs text-ink/60">{product.author}</p></div><div><p className="text-sm font-medium">{product.price_cents?prices.format(product.price_cents/100):"Preço pendente"} · {product.stock} em estoque</p><p className="mt-1 text-xs text-ink/65">{states[product.status]}{product.published?" · Publicado":" · Interno"}</p></div><span className="text-xs font-semibold text-vinho">Editar livro →</span></Link>)}</div>}
+ {catalog.error?<p role="alert" className="admin-card p-6 text-sm text-vinho">Não foi possível carregar o catálogo.</p>:products.length===0?<div className="admin-card p-6 text-sm text-ink/70">{focus==="estoque"?"Nenhum livro publicado com estoque baixo.":"Nenhum livro comercial cadastrado. Comece pelo primeiro título com dados oficiais."}</div>:<div className="admin-card overflow-hidden divide-y divide-ink/10">{products.map(product=><div key={product.id} className="grid gap-3 px-4 py-5 sm:px-5 md:grid-cols-[1.25fr_1fr_auto] md:items-center"><div className="min-w-0"><p className="break-words font-semibold text-vinho">{product.title}</p><p className="mt-1 text-xs text-ink/60">{product.author}</p></div><div><p className="text-sm font-medium">{product.price_cents?prices.format(product.price_cents/100):"Preço pendente"} · {product.stock} em estoque</p><p className="mt-1 text-xs text-ink/65">{states[product.status]}{product.published?" · Publicado":" · Interno"}</p></div><div className="flex flex-wrap items-center gap-3"><Link href={base+"&ficha="+product.id} className="admin-secondary">Editar livro</Link><details><summary className="cursor-pointer text-xs font-semibold text-vinho">Ajustar estoque</summary><AdminMutationForm operation="updateStock" className="mt-3 flex flex-wrap items-end gap-2"><input type="hidden" name="id" value={product.id}/><input type="hidden" name="version" value={product.updated_at}/><label className="text-xs font-semibold">Quantidade disponível<input name="stock" type="number" min="0" max="1000000" step="1" required defaultValue={product.stock} className="admin-input mt-1 !w-28"/></label><AdminSubmit className="admin-secondary">Salvar</AdminSubmit></AdminMutationForm></details></div></div>)}</div>}
  </section>;
 }

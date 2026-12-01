@@ -1,4 +1,4 @@
-export const adminOperations = ["signIn", "requestEmailAccess", "verifyEmailAccess", "signOut", "updateEditorialLead", "updatePostSale", "updateSupportNumber", "retryEditorialEmails", "updateAdminPassword", "saveProduct", "updateFulfillment", "retryNotifications", "reviewExpiredReservations"] as const;
+export const adminOperations = ["signIn", "requestEmailAccess", "verifyEmailAccess", "signOut", "updateEditorialLead", "updatePostSale", "updateSupportNumber", "retryEditorialEmails", "updateAdminPassword", "saveProduct", "updateFulfillment", "retryNotifications", "reviewExpiredReservations", "saveProject", "updateStock"] as const;
 export type AdminOperation = typeof adminOperations[number];
 
 export function isAdminOperation(value: unknown): value is AdminOperation {
@@ -8,6 +8,25 @@ export function isAdminOperation(value: unknown): value is AdminOperation {
 export function validAdminDestination(value: unknown): value is string {
   return typeof value === "string" && /^\/admin(?:\?[^\r\n#]*|)$/.test(value);
 }
+
+// Validation errors leave the entered fields intact. Stale records and auth
+// failures still navigate to authoritative server state, never auto-retry.
+export const adminValidationMessages:Record<string,string>={
+ "invalid-product":"Confira os campos do livro e os formatos informados.",
+ "incomplete-product":"Para ativar o livro, preencha preço, sinopse, capa, peso e todas as medidas. Também é possível salvar como rascunho.",
+ "duplicate-product":"Já existe um livro com esse endereço. Abra Endereço do livro e ajuste o identificador.",
+ "cover-invalid":"Escolha uma capa JPG, PNG ou WebP de até 2 MB.",
+ "cover-error":"Não foi possível enviar a capa. Confira a conexão e tente novamente.",
+ "stock-invalid":"Informe uma quantidade inteira entre 0 e 1.000.000.",
+ "project-invalid":"Confira o título, autor, e-mail, etapa e prazo do projeto.",
+ "lead-error":"Não foi possível atualizar o atendimento. Confira os dados e tente novamente.",
+ "post-sale-response-required":"Registre a primeira resposta ao cliente antes de concluir o atendimento.",
+ "post-sale-error":"Não foi possível salvar o pós-venda. Confira os dados e tente novamente.",
+ "invalid-shipping":"Confira o checklist de expedição e o código de rastreamento.",
+ "support-invalid":"Informe um número brasileiro válido com DDD.",
+ "password-invalid":"Use pelo menos 12 caracteres e repita a senha corretamente."
+};
+export function validationMessage(location:string){const code=new URL(location,"https://local.invalid").searchParams.get("mensagem");return code&&Object.hasOwn(adminValidationMessages,code)?adminValidationMessages[code]:null;}
 
 export function sameOriginAdminRequest(origin: string | null, requestUrl: string, host?: string | null, forwardedProto?: string | null): boolean {
   if (!origin) return false;

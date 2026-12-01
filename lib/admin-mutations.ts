@@ -10,6 +10,7 @@ import { isAllowedAdminEmail } from "@/lib/admin-email";
 import { editorialEmailConfigured,sendEditorialNotifications } from "@/lib/editorial-notifications";
 import {normalizeWhatsApp,validFollowUp,leadIdPattern,leadAdminHref} from "@/lib/editorial-workspace";
 import {supportStatuses,type SupportStatus} from "@/lib/post-sale";
+import {bookSlug,coverExtension,maxCoverBytes,projectStages,validDocumentUrl,type ProjectStage} from "@/lib/admin-daily";
 
 // Business outcomes are explicit; the HTTP handler chooses JSON or a real
 // 303 navigation. Do not depend on a React Server Action redirect completing.
@@ -74,7 +75,11 @@ export async function updateSupportNumber(form:FormData){
  if(typeof raw!=="string"||raw.length>40)back("support-invalid","configuracoes");
  const number=raw.trim()?normalizeWhatsApp(raw):null;
  if(raw.trim()&&!number)back("support-invalid","configuracoes");
- const result=await access.client.from("editorial_support_settings").update({editorial_whatsapp:number}).eq("singleton",true).select("singleton").maybeSingle();
+ const techRaw=form.get("technical_whatsapp");
+ if(techRaw!==null&&(typeof techRaw!=="string"||techRaw.length>40))back("support-invalid","configuracoes");
+ const tech=typeof techRaw==="string"&&techRaw.trim()?normalizeWhatsApp(techRaw):null;
+ if(typeof techRaw==="string"&&techRaw.trim()&&!tech)back("support-invalid","configuracoes");
+ const result=await access.client.from("editorial_support_settings").update({editorial_whatsapp:number,...(techRaw!==null?{technical_whatsapp:tech}:{})}).eq("singleton",true).select("singleton").maybeSingle();
  if(result.error||!result.data)back("support-error","configuracoes");
  revalidatePath("/api/suporte");revalidatePath("/admin");back("support-saved","configuracoes");
 }
@@ -144,16 +149,18 @@ export async function saveProduct(form: FormData) {
   const version = field(form, "version", 80);
   const title = field(form, "title");
   const author = field(form, "author");
-  const slug = field(form, "slug", 120);
-  const status = field(form, "status", 20);
+  const slug = field(form, "slug", 120) || bookSlug(title);
+  const availability=field(form,"availability",20);
+  const status = availability==="published"?"active":availability||field(form, "status", 20);
   const description = field(form, "description", 10000);
-  const cover_url = field(form, "cover_url", 2000) || null;
+  let cover_url = field(form, "cover_url", 2000) || null;
+  const file=form.get("cover_file"),hasFile=file instanceof File&&file.size>0;
   if (!title || !author || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !["draft", "active", "archived"].includes(status)) back("invalid-product");
   if (id && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) back("invalid-product");
   if (id && (!version || !Number.isFinite(Date.parse(version)))) back("stale-product");
   if (cover_url && !(/^https:\/\//i.test(cover_url) || /^\/(?!\/)[a-z0-9/_\-.]+$/i.test(cover_url))) back("invalid-product");
   const product = {
-    title, author, slug, status, description, cover_url, published: status === "active" && form.get("published") === "on",
+    title, author, slug, status, description, cover_url, published: status === "active" && (availability==="published"||(!availability&&form.get("published")==="on")),
     isbn: field(form, "isbn", 30) || null,
     price_cents: integer(form, "price", 1, 10000000, 100),
     stock: integer(form, "stock", 0, 1000000) ?? 0,
@@ -163,21 +170,58 @@ export async function saveProduct(form: FormData) {
     length_mm: integer(form, "length_mm", 1, 2000),
     updated_at: new Date().toISOString(),
   };
-  if (status === "active" && (!description || !cover_url || !product.price_cents || !product.weight_g || !product.width_mm || !product.height_mm || !product.length_mm)) back("incomplete-product");
+  if (status === "active" && (!description || (!cover_url&&!hasFile) || !product.price_cents || !product.weight_g || !product.width_mm || !product.height_mm || !product.length_mm)) back("incomplete-product");
+  if(hasFile){
+    const href="/admin?aba=livros&ficha="+(id||"novo");
+    if(file.size>maxCoverBytes)redirect(href+"&mensagem=cover-invalid");
+    const bytes=new Uint8Array(await file.arrayBuffer()),extension=coverExtension(file.type,bytes);
+    if(!extension)redirect(href+"&mensagem=cover-invalid");
+    if(id){const existing=await access.client.from("store_products").select("id").eq("id",id).eq("updated_at",version).maybeSingle();if(existing.error||!existing.data)redirect(href+"&mensagem=stale-product");}
+    const slugCheck=await access.client.from("store_products").select("id").eq("slug",slug).maybeSingle();
+    if(slugCheck.error)redirect(href+"&mensagem=save-error");
+    if(slugCheck.data&&slugCheck.data.id!==id)redirect(href+"&mensagem=duplicate-product");
+    const path="covers/"+crypto.randomUUID()+"."+extension;
+    const uploaded=await access.client.storage.from("nobredna-covers").upload(path,bytes,{contentType:file.type,upsert:false,cacheControl:"3600"});
+    if(uploaded.error)redirect(href+"&mensagem=cover-error");
+    cover_url=access.client.storage.from("nobredna-covers").getPublicUrl(path).data.publicUrl;
+    product.cover_url=cover_url;
+  }
   const result = id
     ? await access.client.from("store_products").update(product).eq("id", id).eq("updated_at", version).select("id").maybeSingle()
     : await access.client.from("store_products").insert(product).select("id").single();
   if (result.error || !result.data) back(result.error?.code === "23505" ? "duplicate-product" : !result.error && id ? "stale-product" : "save-error");
   revalidatePath("/admin");
   revalidatePath("/livros");
-  back("saved");
+  redirect("/admin?aba=livros&ficha="+result.data.id+"&mensagem=saved");
+}
+
+export async function updateStock(form:FormData){
+ const access=await getStoreAccess();if(access.state!=="admin")back("denied");
+ const id=field(form,"id",36),version=field(form,"version",80),stockRaw=field(form,"stock",7);
+ const href="/admin?aba=livros";
+ if(!leadIdPattern.test(id)||!Number.isFinite(Date.parse(version))||!/^\d{1,7}$/.test(stockRaw)||Number(stockRaw)>1000000)redirect(href+"&mensagem=stock-invalid");
+ const result=await access.client.from("store_products").update({stock:Number(stockRaw),updated_at:new Date().toISOString()}).eq("id",id).eq("updated_at",version).select("id").maybeSingle();
+ if(result.error||!result.data)redirect(href+"&mensagem="+(result.error?"save-error":"stale-product"));
+ revalidatePath("/livros");redirect(href+"&mensagem=stock-saved");
+}
+
+export async function saveProject(form:FormData){
+ const access=await getStoreAccess();if(access.state!=="admin")back("denied");
+ const id=field(form,"id",36),version=field(form,"version",80),lead=field(form,"lead_id",36),title=field(form,"title",200),author=field(form,"author_name",200),email=field(form,"author_email",160),stage=field(form,"stage",30),due=field(form,"due_on",10),url=field(form,"documents_url",1500),next=field(form,"next_action",240),notes=field(form,"notes",4000);
+ const href="/admin?aba=projetos&ficha="+(leadIdPattern.test(id)?id:"novo");
+ for(const [name,max] of [["id",36],["version",80],["lead_id",36],["title",200],["author_name",200],["author_email",160],["stage",30],["due_on",10],["documents_url",1500],["next_action",240],["notes",4000]] as const){const value=form.get(name);if(value!==null&&(typeof value!=="string"||value.trim().length>max))redirect(href+"&mensagem=project-invalid")}
+ if(!title||!author||!projectStages.includes(stage as ProjectStage)||(id&&(!leadIdPattern.test(id)||!Number.isFinite(Date.parse(version))))||(lead&&!leadIdPattern.test(lead))||(due&&!validFollowUp(due))||(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))||!validDocumentUrl(url))redirect(href+"&mensagem=project-invalid");
+ const data={title,author_name:author,author_email:email,stage,due_on:due||null,next_action:next,notes,documents_url:url};
+ const result=id?await access.client.from("editorial_projects").update(data).eq("id",id).eq("updated_at",version).select("id").maybeSingle():await access.client.from("editorial_projects").insert({...data,lead_id:lead||null}).select("id").single();
+ if(result.error||!result.data)redirect(href+"&mensagem="+(result.error?.code==="23505"?"project-duplicate":result.error?"project-error":"project-stale"));
+ redirect("/admin?aba=projetos&ficha="+result.data.id+"&mensagem=project-saved");
 }
 
 export async function updateFulfillment(form:FormData){
  const access=await getStoreAccess();if(access.state!=="admin")back("denied");
  const reference=field(form,"reference",40),tracking=field(form,"tracking",80),status=field(form,"fulfillment",24);
  const href="/admin?aba=pedidos&modo=online"+(/^NDNA-[0-9A-F]{32}$/.test(reference)?"&ficha="+reference:"");
- if(!/^NDNA-[0-9A-F]{32}$/.test(reference)||!["shipped","delivered"].includes(status)||status==="shipped"&&!/^[A-Za-z0-9_-]{4,80}$/.test(tracking))redirect(href+"&mensagem=invalid-shipping");
+ if(!/^NDNA-[0-9A-F]{32}$/.test(reference)||!["shipped","delivered"].includes(status)||status==="shipped"&&(!/^[A-Za-z0-9_-]{4,80}$/.test(tracking)||["items_checked","address_checked","package_checked"].some(n=>form.get(n)!=="on")))redirect(href+"&mensagem=invalid-shipping");
  const update=status==="shipped"?{fulfillment_status:status,tracking_code:tracking,updated_at:new Date().toISOString()}:{fulfillment_status:status,updated_at:new Date().toISOString()};
  const result=await access.client.from("store_orders").update(update).eq("reference",reference).eq("payment_status","paid").eq("payment_review",false).eq("fulfillment_status",status==="shipped"?"preparing":"shipped").select("reference").maybeSingle();
  if(result.error||!result.data)redirect(href+"&mensagem=shipping-error");

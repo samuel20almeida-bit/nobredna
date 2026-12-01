@@ -47,8 +47,14 @@ do $$ declare r public.store_support_requests%rowtype; begin
   exception when check_violation then null; end;
   update public.store_support_requests set status='reviewing',first_response_at=now(),internal_notes='QA only' where id=r.id;
   if not exists(select 1 from public.store_support_events where request_id=r.id and response_recorded and to_status='reviewing') then raise exception 'missing audit event'; end if;
+  if to_regprocedure('public.editorial_daily_queue(text,integer)') is not null then
+    assert exists(select 1 from jsonb_array_elements(public.editorial_daily_queue('today',1)->'tasks') t where t->>'id'=r.id::text and t->>'kind'='support');
+  end if;
   update public.store_support_requests set status='resolved',first_response_at=null where id=r.id;
   if not exists(select 1 from public.store_support_requests where id=r.id and status='resolved' and first_response_at is not null) then raise exception 'response timestamp must be preserved'; end if;
+  if to_regprocedure('public.editorial_daily_queue(text,integer)') is not null then
+    assert not exists(select 1 from jsonb_array_elements(public.editorial_daily_queue('today',1)->'tasks') t where t->>'id'=r.id::text);
+  end if;
 end $$;
 reset role;
 rollback;

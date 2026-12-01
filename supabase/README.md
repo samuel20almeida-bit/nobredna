@@ -46,6 +46,9 @@ Antes da ativação: configurar chave secreta do Supabase e tokens da editora no
 
 ## Validação técnica
 
+- Para a rotina diária, aplicar `editorial-daily-workspace.sql` após `post-sale.sql`, `commercial-dashboard.sql` e `editorial-purchase-separation.sql`. O painel passa a usar a fila privada `editorial_daily_queue`, projetos editoriais e um bucket de capas de livros. Links de documentos permanecem privados no painel, sem alterar o compartilhamento no provedor de arquivos. Capas são públicas por URL e devem estar autorizadas para divulgação.
+- `supabase/tests/editorial-daily-workspace.sql` valida projeto, histórico, fila, prazo futuro, conclusão e restrições de acesso em transação revertida. `tests/admin-workspace-browser.mjs` usa somente o fixture local de desenvolvimento; nunca copie o fixture para a versão publicada.
+
 - `npm test` valida bloqueios de produção, dados de entrega, preço e resposta simulada do provedor; `npm run build` verifica compilação e tipagem.
 - Os SQLs de teste em `supabase/tests` usam transações e terminam em rollback. Executar somente em banco dedicado de teste ou vazio e sem vendas habilitadas.
 - Prévias Vercel não permitem checkout real, processamento de pagamentos, envios de e-mail nem acesso ao banco comercial mesmo com valores herdados do ambiente. Não adicionar credenciais comerciais reais em Preview.

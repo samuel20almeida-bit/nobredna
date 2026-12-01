@@ -16,3 +16,8 @@ for(const origin of ["https://other.test",null]){
 const unknown=await fetch(url,{method:"POST",body:new URLSearchParams({_operation:"constructor"}),headers:{Origin:base}});
 assert.equal(unknown.status,400);
 console.log("PASS admin mutation JSON, native 303, private cache, origin protection and operation allowlist; no production data touched");
+for(const operation of ["saveProject","updateStock","saveProduct"]){
+ const response=await fetch(url,{method:"POST",body:new URLSearchParams({_operation:operation}),headers:{Origin:base,Accept:"application/json"}});
+ assert.equal(response.status,200);assert.deepEqual(await response.json(),{ok:true,location:"/admin?mensagem=denied"});
+}
+console.log("PASS new project, stock and product operations require admin access");

@@ -18,6 +18,8 @@ const handlers: Record<AdminOperation, (form: FormData) => Promise<unknown>> = {
   updateFulfillment: mutations.updateFulfillment,
   retryNotifications: mutations.retryNotifications,
   reviewExpiredReservations: mutations.reviewExpiredReservations,
+  saveProject: mutations.saveProject,
+  updateStock: mutations.updateStock,
 };
 
 export async function POST(request: Request) {
@@ -29,11 +31,12 @@ export async function POST(request: Request) {
   const contentType = request.headers.get("content-type") ?? "";
   if (!contentType.startsWith("multipart/form-data") && !contentType.startsWith("application/x-www-form-urlencoded")) return error(415);
   const length = Number(request.headers.get("content-length") ?? "0");
-  if (!Number.isFinite(length) || length > 128 * 1024) return error(413);
+  if (!Number.isFinite(length) || length > 2300 * 1024) return error(413);
   let form: FormData;
   try { form = await request.formData(); } catch { return error(400); }
   const operation = form.get("_operation");
   if (!isAdminOperation(operation)) return error(400);
+  if(operation!=="saveProduct"&&length>128*1024)return error(413);
   try {
     await handlers[operation](form);
     return error(500); // every operation must report its outcome explicitly
