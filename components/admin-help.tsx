@@ -1,16 +1,12 @@
 import type {SupabaseClient} from "@supabase/supabase-js";
 import {whatsappUrl} from "@/lib/editorial-workspace";
 import {AdminMutationForm,AdminSubmit} from "./admin-feedback";
-import {AdminLink as Link} from "./admin-navigation";
 
 async function supportSettings(client:SupabaseClient){
  return client.from("editorial_support_settings").select("editorial_whatsapp,technical_whatsapp").eq("singleton",true).maybeSingle();
 }
-export async function AdminHelpShortcut({client}:{client:SupabaseClient}){
- const {data}=await client.from("editorial_support_settings").select("technical_whatsapp").eq("singleton",true).maybeSingle();
- const href=whatsappUrl(data?.technical_whatsapp??null,"Olá, AURA! Preciso de suporte técnico com o painel da NobreDNA.");
- const style="inline-flex min-h-11 items-center rounded-lg border border-vinho/20 px-3 text-xs font-semibold text-vinho";
- return href?<a href={href} target="_blank" rel="noopener noreferrer" className={style} aria-label="Suporte técnico da AURA pelo WhatsApp">Ajuda ↗</a>:<Link href="/admin?aba=configuracoes#suporte" className={style}>Ajuda</Link>;
+export function AdminHelpShortcut(){
+ return <a href="/admin/ajuda" target="_blank" rel="noopener noreferrer" className="admin-secondary" aria-label="Abrir suporte técnico em outra aba">Ajuda ↗</a>;
 }
 export async function AdminSupportSettings({client}:{client:SupabaseClient}){
  const {data,error}=await supportSettings(client);

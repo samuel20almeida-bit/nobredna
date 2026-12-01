@@ -154,9 +154,10 @@
 
 /* Entrada editorial: uma capa única gira pela lombada, revelando o miolo. */
 .abertura {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
+  position: absolute;
+  inset: 8% 13%;
+  container-type: inline-size;
+  z-index: 1;
   pointer-events: none;
   perspective: 1600px;
   isolation: isolate;
@@ -199,18 +200,18 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: min(3cqw, 12px);
   text-align: center;
 }
 .abertura-marca { color: #c5a46d; animation: abertura-gravura .6s ease-out both; }
 .abertura-marca .brand-seal { filter: drop-shadow(0 5px 9px #241015aa); animation: abertura-selo .45s cubic-bezier(.2,.75,.25,1) .08s both; }
-.abertura-nome { font-family: var(--font-serif); font-size: clamp(2.8rem,6vw,5rem); line-height: .95; color: #faf6ef; letter-spacing: .045em; text-shadow: 0 1px 1px #241015; }
-.abertura-linha { font-size: .85rem; text-transform: uppercase; letter-spacing: .25em; color: #c5a46d; }
+.abertura-nome { font-family: var(--font-serif); font-size: clamp(1rem,11cqw,2.8rem); line-height: .95; color: #faf6ef; letter-spacing: .045em; text-shadow: 0 1px 1px #241015; }
+.abertura-linha { font-size: clamp(.48rem,3.4cqw,.85rem); text-transform: uppercase; letter-spacing: .15em; color: #c5a46d; }
 .abertura-ornamento { color: #c5a46d; font-size: 1.2rem; }
-.abertura-fio { width: min(170px, 40vw); height: 1px; background: linear-gradient(90deg,transparent,#c5a46d,transparent); }
+.abertura-fio { width: min(90px, 40cqw); height: 1px; background: linear-gradient(90deg,transparent,#c5a46d,transparent); }
 .abertura-reflexo { position: absolute; inset: 0; background: linear-gradient(115deg,transparent 40%,#faf6ef18 49%,transparent 58%); transform: translateX(-100%); animation: abertura-reflexo .65s ease-out .25s both; }
 .abertura-pagina { background: linear-gradient(90deg,#e9ded3,#faf6ef 12%,#fffdf9 85%,#e9ded3); color: #631a25; transform-origin: right center; animation: abertura-pagina 0.53s cubic-bezier(.55,.08,.25,1) 1.45s both; }
-.abertura-capitulo { font-family: var(--font-serif); font-style: italic; font-size: clamp(2rem,4vw,3rem); }
+.abertura-capitulo { font-family: var(--font-serif); font-style: italic; font-size: clamp(1rem,8cqw,2rem); }
 @keyframes abertura-gravura { from { opacity: .1; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes abertura-selo { from { scale: .88; opacity: .25; } to { scale: 1; opacity: 1; } }
 @keyframes abertura-reflexo { to { transform: translateX(100%); } }
@@ -252,6 +253,10 @@
   color: var(--color-ink);
 }
 .admin-input:focus { border-color: var(--color-vinho); outline: 2px solid rgb(99 26 37 / .15); outline-offset: 1px; }
+@supports (field-sizing: content) {
+  textarea.admin-input { field-sizing: content; min-height: 6rem; max-height: 22rem; }
+}
+.checkout-field:user-invalid { border-color: #9c2138; outline: 1px solid #9c2138; }
 .admin-input[type="search"] { padding-left: 38px; }
 .admin-primary, .admin-secondary {
   display: inline-flex; align-items: center; justify-content: center;
@@ -327,7 +332,7 @@
   .group:hover .editorial-book { transform: rotateY(-5deg) rotateZ(-1deg) translateY(-7px); }
 }
 @media (max-width: 767px) {
-  .abertura-marca .brand-seal { max-width: 116px; }
+  .abertura-marca .brand-seal { max-width: 30cqw; }
   .editorial-book { width: min(65%, 190px); }
 }
 

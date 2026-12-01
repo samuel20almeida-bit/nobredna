@@ -11,7 +11,7 @@ import {editorialEmailConfigured} from "@/lib/editorial-notifications";
 type Queue={total:number;today:number;urgent:number;high:number;future:number;tasks:DailyTask[]};
 const tones=["","bg-red-100 text-red-900","bg-orange-100 text-orange-900","bg-stone-100 text-stone-700"];
 const icons={editorial:"people",purchase:"bag",support:"support",order:"bag",stock:"book",project:"feather"};
-const shortcuts=[{label:"Cadastrar livro",href:"/admin?aba=livros&ficha=novo",icon:"book"},{label:"Novo projeto",href:"/admin?aba=projetos&ficha=novo",icon:"feather"},{label:"Ver pedidos",href:"/admin?aba=pedidos&modo=online",icon:"bag"}];
+const shortcuts=[{label:"Cadastrar livro",href:"/admin?aba=livros&ficha=novo",icon:"book"},{label:"Novo projeto",href:"/admin?aba=projetos&ficha=novo",icon:"feather"},{label:"Ver pedidos",href:"/admin?aba=pedidos",icon:"bag"}];
 
 export async function AdminDailyOverview({client,notifications=false,focus,page}:{client:SupabaseClient;notifications?:boolean;focus?:string;page?:string}){
  const today=saoPauloToday(),view=notifications?"alerts":focus==="agenda"?"agenda":"today";

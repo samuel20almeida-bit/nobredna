@@ -39,7 +39,7 @@ export function Abertura() {
         <div className="abertura-moldura abertura-moldura-interna" />
         <div className="abertura-marca">
           <span className="abertura-ornamento">✦</span>
-          <BrandSeal size={156} />
+          <BrandSeal size={64} />
           <span className="abertura-nome">NobreDNA</span>
           <span className="abertura-linha">Casa de Legados</span>
           <span className="abertura-fio" />

@@ -21,3 +21,8 @@ for(const operation of ["saveProject","updateStock","saveProduct"]){
  assert.equal(response.status,200);assert.deepEqual(await response.json(),{ok:true,location:"/admin?mensagem=denied"});
 }
 console.log("PASS new project, stock and product operations require admin access");
+const help=await fetch(base+"/admin/ajuda",{redirect:"manual"});
+assert.equal(help.status,302);
+assert.equal(help.headers.get("location"),"/admin");
+assert.match(help.headers.get("cache-control")??"",/no-store/);
+console.log("PASS private support shortcut requires administrative access");
