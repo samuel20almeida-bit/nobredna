@@ -25,12 +25,6 @@ export function configuredProductionStore(env: NodeJS.ProcessEnv): boolean {
   } catch { return false; }
 }
 
-/** The production storefront may rehearse purchases only while live charges are explicitly off. */
-export function configuredPublicDemoStore(env: NodeJS.ProcessEnv): boolean {
-  return dedicatedProductionDatabase(env) && env.ENABLE_LIVE_CHECKOUT === "false" &&
-    Boolean(env.SUPABASE_SECRET_KEY?.trim()) && /^[a-f0-9]{64}$/.test(env.PUBLIC_DEMO_CHECKOUT_SECRET ?? "");
-}
-
 export function productionOrderProcessing(env: NodeJS.ProcessEnv): boolean {
   // Existing paid orders may still need notification/reconciliation if new sales have been paused.
   return dedicatedProductionDatabase(env) && env.MERCADOPAGO_MODE === "production";
@@ -123,5 +117,4 @@ export async function createPaymentPreference(input: PreferenceInput, token: str
   if(typeof data.id!=="string"||!data.id||!url)throw new Error("invalid_preference_response");
   return {id:data.id as string,url};
 }
-
 

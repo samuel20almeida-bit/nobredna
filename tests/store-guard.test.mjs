@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { configuredProductionStore, configuredPublicDemoStore, productionOrderProcessing, parseBuyer, confirmedTotal, verifiedPaymentUrl, paymentSnapshot, checkoutKeyPattern, buildPaymentPreference, createPaymentPreference } from "../lib/store-guard.ts";
+import { configuredProductionStore, productionOrderProcessing, parseBuyer, confirmedTotal, verifiedPaymentUrl, paymentSnapshot, checkoutKeyPattern, buildPaymentPreference, createPaymentPreference } from "../lib/store-guard.ts";
 
 const config = {
   STORE_SHIPPING_PROVIDER:"melhor-envio",
@@ -27,12 +27,6 @@ test("live checkout is closed by default and always closed in preview",()=>{
   assert.equal(configuredProductionStore({...config,STORE_SHIPPING_PROVIDER:"unknown"}),false);
   assert.equal(configuredProductionStore({...config,STORE_SHIPPING_PROVIDER:"registro-modico",ENABLE_LIVE_CHECKOUT:"false"}),false);
   assert.equal(productionOrderProcessing({...config,VERCEL_ENV:"preview"}),false);
-});
-test("public demo is explicit and cannot run with live checkout or preview",()=>{
- const demo={...config,ENABLE_LIVE_CHECKOUT:"false",PUBLIC_DEMO_CHECKOUT_SECRET:"ab".repeat(32)};
- assert.equal(configuredPublicDemoStore(demo),true);
- for(const patch of [{ENABLE_LIVE_CHECKOUT:"true"},{ENABLE_LIVE_CHECKOUT:undefined},{VERCEL_ENV:"preview"},{PUBLIC_DEMO_CHECKOUT_SECRET:undefined},{SUPABASE_SECRET_KEY:undefined},{NEXT_PUBLIC_SUPABASE_URL:"https://other.supabase.co"}])assert.equal(configuredPublicDemoStore({...demo,...patch}),false);
- assert.equal(configuredProductionStore(demo),false);
 });
 test("buyer input is normalized and rejects missing or invalid address data",()=>{
   const buyer={nome:" Pessoa Teste ",email:"TESTE@EXAMPLE.INVALID",telefone:"(41) 99999-9999",cep:"80010-001",logradouro:"Rua teste",numero:"20",bairro:"Centro",cidade:"Curitiba",uf:"pr"};
@@ -88,5 +82,4 @@ test("mock provider receives server-priced items, shipping, same order reference
   await assert.rejects(createPaymentPreference(request,"fixture-token","fixture-order",async()=>new Response("",{status:502})),/preference_not_created/);
   await assert.rejects(createPaymentPreference(request,"fixture-token","fixture-order",async()=>Response.json({id:"fixture",init_point:"https://example.invalid"})),/invalid_preference_response/);
 });
-
 

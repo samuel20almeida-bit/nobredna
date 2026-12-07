@@ -9,10 +9,8 @@ import { AdminCrm } from "@/components/admin-crm";
 import { AdminPostSale } from "@/components/admin-post-sale";
 import { AdminOrders } from "@/components/admin-orders";
 import { liveStoreEnabled } from "@/lib/store-public";
-import {publicDemoEnabled} from "@/lib/public-demo-store";
 import { AdminSupportSettings, AdminHelpShortcut } from "@/components/admin-help";
 import { AdminModicoSettings } from "@/components/admin-modico";
-import { AdminDemo } from "@/components/admin-demo";
 import { requiresPackageDimensions } from "@/lib/registro-modico";
 import {leadIdPattern} from "@/lib/editorial-workspace";
 import { AdminDailyOverview } from "@/components/admin-daily-overview";
@@ -35,13 +33,6 @@ const inputClass = "mt-1 w-full rounded-xl border border-ink/20 bg-white px-3 py
 const button = "rounded-full bg-vinho px-5 py-3 text-sm font-medium text-white hover:bg-vinho-soft";
 const card = "rounded-3xl border border-ink/10 bg-almond-lift p-5 shadow-lift sm:p-7";
 const messages: Record<string, string> = {
-  "demo-created":"Compra de teste registrada. Abra a ficha para acompanhar os próximos passos.",
-  "demo-saved":"Pedido de teste atualizado.",
-  "demo-archived":"Teste arquivado.",
-  "demo-invalid":"Confira os itens e os dados da simulação.",
-  "demo-error":"Não foi possível registrar a simulação. Atualize a página e confira os dados.",
-  "demo-stale":"O teste mudou desde a última consulta. Confira a ficha antes de continuar.",
-  "demo-checklist":"Confirme os três itens do checklist de expedição.",
   "stock-saved":"Estoque atualizado com sucesso.",
   "stock-invalid":"Informe a quantidade disponível de exemplares.",
   "cover-invalid":"Escolha uma capa JPG, PNG ou WebP de até 2 MB.",
@@ -152,12 +143,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   if(tab==="projetos")return wrap(<AdminProjects client={access.client} record={ficha} source={origem} status={status} search={busca} page={pagina}/>);
   if(tab==="interessados")return wrap(<AdminCrm client={access.client} source={aba==="coautorias"?"coautoria":origem} status={status} search={busca} page={pagina} focus={foco} record={ficha}/>);
   if(tab==="pos-venda")return wrap(<AdminPostSale client={access.client} status={status} source={origem} search={busca} page={pagina} focus={foco} record={ficha}/>);
-  if(tab==="teste")return wrap(<AdminDemo client={access.client} mode={modo} record={ficha}/>);
   if(tab==="pedidos"){
     const legacyPurchase=aba==="interessados" && origem==="livros";
-    const demoOrders=modo==="teste"||(!modo&&!legacyPurchase&&publicDemoEnabled());
-    const online=!demoOrders&&(modo==="online" || (modo!=="solicitacoes" && !legacyPurchase && Boolean(liveStoreEnabled() || ficha || periodo || foco || status || busca || pagina)));
-    return wrap(<><nav aria-label="Tipos de pedidos" className="mb-5 flex flex-wrap gap-2">{[{label:"Pedidos de teste",href:"/admin?aba=pedidos&modo=teste",active:demoOrders},{label:"Pedidos online",href:"/admin?aba=pedidos&modo=online",active:online},{label:liveStoreEnabled()?"Solicitações anteriores":"Solicitações de compra",href:"/admin?aba=pedidos&modo=solicitacoes",active:!online&&!demoOrders}].map(item=><Link key={item.href} href={item.href} aria-current={item.active?"page":undefined} className={"inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold "+(item.active?"border-vinho bg-vinho text-white":"border-vinho/20 bg-white text-vinho")}>{item.label}</Link>)}</nav>{demoOrders?<AdminDemo client={access.client} mode="pedidos" record={ficha}/>:online?<AdminOrders client={access.client} period={periodo} status={status} search={busca} page={pagina} focus={foco} record={ficha}/>:<><div className="mb-5 rounded-xl border border-khaki/40 bg-[#fffdf9] p-4 text-sm leading-relaxed text-ink/70"><strong className="text-vinho">Histórico de intenções de compra.</strong> {liveStoreEnabled()?"Os registros anteriores continuam disponíveis. Novas compras entram na aba Pedidos online.":"Enquanto o checkout estiver em preparação, as solicitações recebidas pelo site aparecem aqui."} Elas não compõem faturamento ou vendas pagas.</div><AdminCrm client={access.client} purchase status={status} search={busca} page={pagina} focus={foco} record={ficha}/></>}</>);
+    const online=modo==="online" || (modo!=="solicitacoes" && !legacyPurchase && Boolean(liveStoreEnabled() || ficha || periodo || foco || status || busca || pagina));
+    return wrap(<><nav aria-label="Tipos de pedidos" className="mb-5 flex flex-wrap gap-2">{[{label:"Pedidos online",href:"/admin?aba=pedidos&modo=online",active:online},{label:liveStoreEnabled()?"Solicitações anteriores":"Solicitações de compra",href:"/admin?aba=pedidos&modo=solicitacoes",active:!online}].map(item=><Link key={item.href} href={item.href} aria-current={item.active?"page":undefined} className={"inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold "+(item.active?"border-vinho bg-vinho text-white":"border-vinho/20 bg-white text-vinho")}>{item.label}</Link>)}</nav>{online?<AdminOrders client={access.client} period={periodo} status={status} search={busca} page={pagina} focus={foco} record={ficha}/>:<><div className="mb-5 rounded-xl border border-khaki/40 bg-[#fffdf9] p-4 text-sm leading-relaxed text-ink/70"><strong className="text-vinho">Histórico de intenções de compra.</strong> {liveStoreEnabled()?"Os registros anteriores continuam disponíveis. Novas compras entram na aba Pedidos online.":"Enquanto o checkout estiver em preparação, as solicitações recebidas pelo site aparecem aqui."} Elas não compõem faturamento ou vendas pagas.</div><AdminCrm client={access.client} purchase status={status} search={busca} page={pagina} focus={foco} record={ficha}/></>}</>);
   }
   if(tab==="configuracoes")return wrap(<>
     <AdminHeading eyebrow="Área privada" title="Configurações" description="Gerencie seu acesso à Casa e as rotinas da loja."/>
@@ -188,7 +177,5 @@ async function CatalogTab({client,focus,record}:{client:SupabaseClient;focus?:st
  {catalog.error?<p role="alert" className="admin-card p-6 text-sm text-vinho">Não foi possível carregar o catálogo.</p>:products.length===0?<div className="admin-card p-6 text-sm text-ink/70">{focus==="estoque"?"Nenhum livro publicado com estoque baixo.":"Nenhum livro comercial cadastrado. Comece pelo primeiro título com dados oficiais."}</div>:<div className="admin-card overflow-hidden divide-y divide-ink/10">{products.map(product=><div key={product.id} className="grid gap-3 px-4 py-5 sm:px-5 md:grid-cols-[1.25fr_1fr_auto] md:items-center"><div className="min-w-0"><p className="break-words font-semibold text-vinho">{product.title}</p><p className="mt-1 text-xs text-ink/60">{product.author}</p></div><div><p className="text-sm font-medium">{product.price_cents?prices.format(product.price_cents/100):"Preço pendente"} · {product.stock} em estoque</p><p className="mt-1 text-xs text-ink/65">{states[product.status]}{product.published?" · Publicado":" · Interno"}</p></div><div className="flex flex-wrap items-center gap-3"><Link href={base+"&ficha="+product.id} className="admin-secondary">Editar livro</Link><details><summary className="cursor-pointer text-xs font-semibold text-vinho">Ajustar estoque</summary><AdminMutationForm operation="updateStock" className="mt-3 flex flex-wrap items-end gap-2"><input type="hidden" name="id" value={product.id}/><input type="hidden" name="version" value={product.updated_at}/><label className="text-xs font-semibold">Quantidade disponível<input name="stock" type="number" min="0" max="1000000" step="1" required defaultValue={product.stock} className="admin-input mt-1 !w-28"/></label><AdminSubmit className="admin-secondary">Salvar</AdminSubmit></AdminMutationForm></details></div></div>)}</div>}
  </section>;
 }
-
-
 
 

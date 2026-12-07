@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookCover } from "@/components/book-cover";
 import { BookPurchase } from "@/components/book-purchase";
-import {publicDemoEnabled} from "@/lib/public-demo-store";
 import { HelixRail } from "@/components/helix-rail";
 import { Anotacao } from "@/components/anotacao";
 import { DivisorPerola } from "@/components/perola";
@@ -106,7 +105,7 @@ export default async function BookPage({ params }: Params) {
                 <NotaLeitoras avaliacao={book.avaliacao} className="mt-7" />
               )}
 
-              {publicDemoEnabled()?<Link href="/livros#catalogo" className="mt-7 inline-flex min-h-12 items-center rounded-xl bg-vinho px-5 text-almond">Escolher livros na livraria de teste</Link>:<BookPurchase book={book} />}
+              <BookPurchase book={book} />
 
               {/* as garantias ficam coladas no botão, onde nasce a dúvida */}
               <Garantias className="mt-12 max-w-[34rem]" />
@@ -251,4 +250,3 @@ export default async function BookPage({ params }: Params) {
     </>
   );
 }
-
