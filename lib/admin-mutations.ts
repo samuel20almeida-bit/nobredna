@@ -11,6 +11,7 @@ import { editorialEmailConfigured,sendEditorialNotifications } from "@/lib/edito
 import {normalizeWhatsApp,validFollowUp,leadIdPattern,leadAdminHref} from "@/lib/editorial-workspace";
 import {supportStatuses,type SupportStatus} from "@/lib/post-sale";
 import {bookSlug,coverExtension,maxCoverBytes,projectStages,validDocumentUrl,type ProjectStage} from "@/lib/admin-daily";
+import {parseModicoForm} from "@/lib/registro-modico";
 
 // Business outcomes are explicit; the HTTP handler chooses JSON or a real
 // 303 navigation. Do not depend on a React Server Action redirect completing.
@@ -67,6 +68,16 @@ export async function updateEditorialLead(form:FormData){
   if(result.error||!result.data)back(result.error?"lead-error":"stale-lead",tab);
   revalidatePath("/admin");
   redirect(leadAdminHref(result.data.source,id)+"&mensagem=lead-saved");
+}
+
+export async function updateModicoRates(form:FormData){
+ const access=await getStoreAccess();if(access.state!=="admin")back("denied");
+ const rates=parseModicoForm(form.get("bands"),form.get("registration"),form.get("days"));
+ const version=form.get("version");
+ if(!rates||typeof version!=="string"||!Number.isFinite(Date.parse(version)))back("modico-invalid","configuracoes");
+ const result=await access.client.from("store_modico_rates").update({...rates,updated_at:new Date().toISOString()}).eq("singleton",true).eq("updated_at",version).select("singleton").maybeSingle();
+ if(result.error||!result.data)back("modico-error","configuracoes");
+ revalidatePath("/admin");back("modico-saved","configuracoes");
 }
 
 export async function updateSupportNumber(form:FormData){
@@ -244,3 +255,4 @@ export async function reviewExpiredReservations() {
   revalidatePath("/admin");
   redirect(`/admin?aba=configuracoes&mensagem=maintenance-saved&liberadas=${result!.released}&revisao=${result!.awaiting_reconciliation}`);
 }
+

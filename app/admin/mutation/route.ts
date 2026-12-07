@@ -20,6 +20,7 @@ const handlers: Record<AdminOperation, (form: FormData) => Promise<unknown>> = {
   reviewExpiredReservations: mutations.reviewExpiredReservations,
   saveProject: mutations.saveProject,
   updateStock: mutations.updateStock,
+  updateModicoRates: mutations.updateModicoRates,
 };
 
 export async function POST(request: Request) {
@@ -50,3 +51,4 @@ export async function POST(request: Request) {
     return error(500);
   }
 }
+

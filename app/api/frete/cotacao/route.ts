@@ -31,7 +31,7 @@ export async function POST(request: Request) {
     const quote = await quoteShipping(cart.shipping, cep);
     if (quote.simulated || quote.options.length === 0) {
       return NextResponse.json(
-        { erro: "Nenhuma transportadora atende este CEP no momento." },
+        { erro: quote.notice ?? "Nenhuma transportadora atende este CEP no momento." },
         { status: 422 },
       );
     }
@@ -44,3 +44,4 @@ export async function POST(request: Request) {
     );
   }
 }
+

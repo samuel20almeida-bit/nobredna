@@ -10,6 +10,7 @@ import { AdminPostSale } from "@/components/admin-post-sale";
 import { AdminOrders } from "@/components/admin-orders";
 import { liveStoreEnabled } from "@/lib/store-public";
 import { AdminSupportSettings, AdminHelpShortcut } from "@/components/admin-help";
+import { AdminModicoSettings } from "@/components/admin-modico";
 import {leadIdPattern} from "@/lib/editorial-workspace";
 import { AdminDailyOverview } from "@/components/admin-daily-overview";
 import { AdminProjects } from "@/components/admin-projects";
@@ -53,6 +54,9 @@ const messages: Record<string, string> = {
   "support-invalid":"Informe um número brasileiro válido com DDD.",
   "support-error":"Não foi possível salvar o canal. Tente novamente.",
   "support-saved":"Canal de atendimento atualizado.",
+  "modico-saved":"Tabela de frete atualizada.",
+  "modico-invalid":"Confira as faixas, tarifas e prazo de entrega.",
+  "modico-error":"Não foi possível salvar. Atualize a página e confira a tabela antes de tentar novamente.",
   "email-not-configured":"O remetente e o provedor de e-mail ainda não estão configurados.",
   "editorial-email-attempt":"Fila consultada. Confira o estado de cada envio na solicitação." ,
   "stale-lead":"O acompanhamento mudou desde que você o abriu. Revise as anotações antes de salvar novamente.",
@@ -145,6 +149,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   if(tab==="configuracoes")return wrap(<>
     <AdminHeading eyebrow="Área privada" title="Configurações" description="Gerencie seu acesso à Casa e as rotinas da loja."/>
     <div className="grid gap-5 xl:grid-cols-2"><section className="admin-card p-6"><h2 className="font-sans text-lg font-semibold">Sua conta</h2><p className="mt-2 break-all text-sm text-ink/65">{access.user.email}</p><p className="mt-4 text-sm leading-relaxed text-ink/70">Crie ou altere sua senha para entrar sem depender do link de e-mail. Escolha uma senha exclusiva para a editora.</p><AdminMutationForm operation="updateAdminPassword" className="mt-5 space-y-4"><label className="block text-sm font-medium">Nova senha<input type="password" name="password" minLength={12} maxLength={128} autoComplete="new-password" required className={inputClass}/></label><label className="block text-sm font-medium">Confirmar senha<input type="password" name="confirmation" minLength={12} maxLength={128} autoComplete="new-password" required className={inputClass}/></label><AdminSubmit>Salvar senha</AdminSubmit></AdminMutationForm></section><section className="admin-card p-6"><h2 className="font-sans text-lg font-semibold">Operação comercial</h2><p className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-950">{liveStoreEnabled()?"Loja habilitada. Acompanhe pagamentos, frete e expedição no módulo Pedidos.":"Loja em preparação: pagamentos reais e frete aguardam configuração e validação."}</p><div className="mt-5 rounded-xl border border-ink/10 p-4"><h3 className="font-sans text-sm font-semibold">E-mails transacionais</h3><p className="mt-2 text-sm text-ink/70">Confirmações: {editorialEmailConfigured()?"Provedor configurado · validar entrega":"Aguardando remetente verificado e credenciais"}.</p><p className="mt-2 text-sm text-ink/70">Avisos à editora: {editorialAdminAlertConfigured()?"Destinatário configurado":"Aguardando e-mail da equipe"}.</p><p className="mt-3 text-xs leading-relaxed text-ink/60">Cada solicitação fica salva mesmo sem e-mail. O estado de envio aparece na ficha do interessado.</p></div><h3 className="mt-5 font-sans text-sm font-semibold">Manutenção de estoque</h3><p className="mt-2 text-sm leading-relaxed text-ink/65">Libera somente reservas expiradas que nunca chegaram ao provedor. Pagamentos iniciados ficam aguardando conciliação.</p><AdminMutationForm operation="reviewExpiredReservations" className="mt-4"><AdminSubmit className="admin-secondary" pendingText="Verificando…">Verificar reservas expiradas</AdminSubmit></AdminMutationForm></section></div>
+    <div className="mt-5"><AdminModicoSettings client={access.client}/></div>
     <div className="mt-5"><AdminSupportSettings client={access.client}/></div>
   </>);
 
@@ -170,3 +175,4 @@ async function CatalogTab({client,focus,record}:{client:SupabaseClient;focus?:st
  {catalog.error?<p role="alert" className="admin-card p-6 text-sm text-vinho">Não foi possível carregar o catálogo.</p>:products.length===0?<div className="admin-card p-6 text-sm text-ink/70">{focus==="estoque"?"Nenhum livro publicado com estoque baixo.":"Nenhum livro comercial cadastrado. Comece pelo primeiro título com dados oficiais."}</div>:<div className="admin-card overflow-hidden divide-y divide-ink/10">{products.map(product=><div key={product.id} className="grid gap-3 px-4 py-5 sm:px-5 md:grid-cols-[1.25fr_1fr_auto] md:items-center"><div className="min-w-0"><p className="break-words font-semibold text-vinho">{product.title}</p><p className="mt-1 text-xs text-ink/60">{product.author}</p></div><div><p className="text-sm font-medium">{product.price_cents?prices.format(product.price_cents/100):"Preço pendente"} · {product.stock} em estoque</p><p className="mt-1 text-xs text-ink/65">{states[product.status]}{product.published?" · Publicado":" · Interno"}</p></div><div className="flex flex-wrap items-center gap-3"><Link href={base+"&ficha="+product.id} className="admin-secondary">Editar livro</Link><details><summary className="cursor-pointer text-xs font-semibold text-vinho">Ajustar estoque</summary><AdminMutationForm operation="updateStock" className="mt-3 flex flex-wrap items-end gap-2"><input type="hidden" name="id" value={product.id}/><input type="hidden" name="version" value={product.updated_at}/><label className="text-xs font-semibold">Quantidade disponível<input name="stock" type="number" min="0" max="1000000" step="1" required defaultValue={product.stock} className="admin-input mt-1 !w-28"/></label><AdminSubmit className="admin-secondary">Salvar</AdminSubmit></AdminMutationForm></details></div></div>)}</div>}
  </section>;
 }
+

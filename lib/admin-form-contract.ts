@@ -1,4 +1,4 @@
-export const adminOperations = ["signIn", "requestEmailAccess", "verifyEmailAccess", "signOut", "updateEditorialLead", "updatePostSale", "updateSupportNumber", "retryEditorialEmails", "updateAdminPassword", "saveProduct", "updateFulfillment", "retryNotifications", "reviewExpiredReservations", "saveProject", "updateStock"] as const;
+export const adminOperations = ["signIn", "requestEmailAccess", "verifyEmailAccess", "signOut", "updateEditorialLead", "updatePostSale", "updateSupportNumber", "retryEditorialEmails", "updateAdminPassword", "saveProduct", "updateFulfillment", "retryNotifications", "reviewExpiredReservations", "saveProject", "updateStock", "updateModicoRates"] as const;
 export type AdminOperation = typeof adminOperations[number];
 
 export function isAdminOperation(value: unknown): value is AdminOperation {
@@ -24,6 +24,7 @@ export const adminValidationMessages:Record<string,string>={
  "post-sale-error":"Não foi possível salvar o pós-venda. Confira os dados e tente novamente.",
  "invalid-shipping":"Confira o checklist de expedição e o código de rastreamento.",
  "support-invalid":"Informe um número brasileiro válido com DDD.",
+ "modico-invalid":"Confira as faixas em ordem crescente até 2000 g, tarifas e prazo informado.",
  "password-invalid":"Use pelo menos 12 caracteres e repita a senha corretamente."
 };
 export function validationMessage(location:string){const code=new URL(location,"https://local.invalid").searchParams.get("mensagem");return code&&Object.hasOwn(adminValidationMessages,code)?adminValidationMessages[code]:null;}
@@ -42,3 +43,4 @@ export function sameOriginAdminRequest(origin: string | null, requestUrl: string
     return origin === url.origin;
   } catch { return false; }
 }
+

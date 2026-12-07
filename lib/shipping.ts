@@ -1,5 +1,7 @@
 import { getBook } from "@/lib/books";
 import { institucional } from "@/lib/institucional";
+import { commerceClient } from "@/lib/store-commerce";
+import { modicoPrice, modicoWeightGrams, validModicoRates, MODICO_MAX_GRAMS } from "@/lib/registro-modico";
 
 export type QuoteRequestLine = { slug: string; qty: number };
 
@@ -152,6 +154,17 @@ export async function quoteShipping(
   cart: NormalizedCart,
   cep: string,
 ): Promise<ShippingQuote> {
+  if ((process.env.STORE_SHIPPING_PROVIDER ?? "registro-modico") === "registro-modico") {
+    if (!isValidCEP(cep)) throw new Error("CEP inválido");
+    const grams = modicoWeightGrams(cart.products);
+    if (grams === null || grams > MODICO_MAX_GRAMS) return {options:[],simulated:false,notice:"O Registro Módico permite até 2 kg por pacote. Divida a compra em pedidos menores."};
+    const {data,error} = await commerceClient().from("store_modico_rates").select("bands,registration_cents,delivery_days").eq("singleton",true).maybeSingle();
+    const rates = validModicoRates(data);
+    if (error || !rates) return {options:[],simulated:false,notice:"Frete econômico temporariamente indisponível. Entre em contato com a Casa para obter orientação."};
+    const priceCents = modicoPrice(rates,grams);
+    if (priceCents === null) return {options:[],simulated:false};
+    return {options:[{id:"registro-modico",carrier:"Correios",service:"Impresso com Registro Módico",priceCents,days:rates.delivery_days+HANDLING_DAYS}],simulated:false};
+  }
   const token = process.env.MELHOR_ENVIO_TOKEN;
   // o padrão é o Centro de Curitiba, de onde a casa despacha
   const origin = (process.env.ORIGEM_CEP ?? "80010000").replace(/\D/g, "");
@@ -219,3 +232,4 @@ export async function quoteShipping(
 
   return { options, simulated: false };
 }
+

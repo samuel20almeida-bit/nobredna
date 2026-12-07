@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { configuredProductionStore, productionOrderProcessing, parseBuyer, confirmedTotal, verifiedPaymentUrl, paymentSnapshot, checkoutKeyPattern, buildPaymentPreference, createPaymentPreference } from "../lib/store-guard.ts";
 
 const config = {
+  STORE_SHIPPING_PROVIDER:"melhor-envio",
   VERCEL_ENV:"production",ENABLE_LIVE_CHECKOUT:"true",MERCADOPAGO_MODE:"production",
   MELHOR_ENVIO_BASE_URL:"https://melhorenvio.com.br",ORIGEM_CEP:"80010001",NEXT_PUBLIC_SITE_URL:"https://nobredna.example",
   NEXT_PUBLIC_SUPABASE_URL:"https://rxhmkyrputgzusbobegt.supabase.co",NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:"fixture",
@@ -22,6 +23,9 @@ test("live checkout is closed by default and always closed in preview",()=>{
   assert.equal(configuredProductionStore({...config,RESEND_API_KEY:""}),false);
   assert.equal(configuredProductionStore({...config,NEXT_PUBLIC_SITE_URL:"http://localhost:3000"}),false);
   assert.equal(configuredProductionStore(config),true);
+  assert.equal(configuredProductionStore({...config,STORE_SHIPPING_PROVIDER:"registro-modico",MELHOR_ENVIO_TOKEN:undefined,MELHOR_ENVIO_BASE_URL:undefined,MELHOR_ENVIO_USER_AGENT:undefined}),true);
+  assert.equal(configuredProductionStore({...config,STORE_SHIPPING_PROVIDER:"unknown"}),false);
+  assert.equal(configuredProductionStore({...config,STORE_SHIPPING_PROVIDER:"registro-modico",ENABLE_LIVE_CHECKOUT:"false"}),false);
   assert.equal(productionOrderProcessing({...config,VERCEL_ENV:"preview"}),false);
 });
 test("buyer input is normalized and rejects missing or invalid address data",()=>{
@@ -78,3 +82,4 @@ test("mock provider receives server-priced items, shipping, same order reference
   await assert.rejects(createPaymentPreference(request,"fixture-token","fixture-order",async()=>new Response("",{status:502})),/preference_not_created/);
   await assert.rejects(createPaymentPreference(request,"fixture-token","fixture-order",async()=>Response.json({id:"fixture",init_point:"https://example.invalid"})),/invalid_preference_response/);
 });
+

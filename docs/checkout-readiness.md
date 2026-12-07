@@ -1,5 +1,13 @@
 # NobreDNA — preparação comercial, novembro de 2026
 
+## Frete econômico (Registro Módico)
+
+- O adaptador de cotação pode usar `STORE_SHIPPING_PROVIDER=registro-modico`, sem token de Melhor Envio. Aplica a tabela de Impresso mais a taxa de registro por pacote, a partir do peso embalado do catálogo no banco, com máximo de 2000 g por pedido (uma expedição, um rastreamento).
+- Aplique `supabase/registro-modico.sql` no projeto dedicado. Em Configurações, cadastre a tabela oficial de tarifas-base, a taxa de registro e um prazo máximo confirmado para os destinos atendidos. O prazo inclui dois dias úteis adicionais de preparação. A tabela começa vazia: sem tarifas completas não existe cotação válida.
+- Confirme peso e embalagem de cada livro, inclusive o pacote consolidado, e regras de aceitação na agência. Acima de 2 kg, o cliente deve dividir a compra. O CEP completo permanece necessário para entrega.
+- A taxa à vista de Registro Módico é R$ 4,05 desde 12/04/2026; a tarifa-base de Impresso e o prazo devem ser confirmados com os Correios. Fonte: https://www.correios.com.br/enviar/servicos-adicionais e https://www.correios.com.br/enviar/marketing-direto/marketing-direto.
+- Mantenha `ENABLE_LIVE_CHECKOUT=false` até validar a tabela, a expedição, o pagamento e os demais requisitos de produção. Nenhum valor de teste deve ser cadastrado na tabela comercial.
+
 O modo público de consulta permanece ativo. As vendas reais ficam bloqueadas;
 nenhuma credencial de pagamento, endereço oficial ou dado comercial foi inventado.
 
@@ -51,3 +59,4 @@ nenhuma credencial de pagamento, endereço oficial ou dado comercial foi inventa
 - Não compartilhar a chave secreta do banco ou tokens de pagamento/entrega. Usar o projeto exclusivo e credenciais restritas quando suportadas.
 - O aceite do e-mail pelo Resend não comprova entrega ao destinatário; configurar monitoramento antes de comercializar.
 - As rotas de compra permanecem bloqueadas na prévia e por padrão, mesmo que algumas credenciais estejam presentes.
+

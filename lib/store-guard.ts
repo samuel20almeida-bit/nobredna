@@ -8,11 +8,14 @@ export function dedicatedProductionDatabase(env: NodeJS.ProcessEnv): boolean {
 
 export function configuredProductionStore(env: NodeJS.ProcessEnv): boolean {
   if (!dedicatedProductionDatabase(env) || env.ENABLE_LIVE_CHECKOUT !== "true" ||
-      env.MERCADOPAGO_MODE !== "production" ||
-      env.MELHOR_ENVIO_BASE_URL !== "https://melhorenvio.com.br") return false;
+      env.MERCADOPAGO_MODE !== "production") return false;
+  const provider = env.STORE_SHIPPING_PROVIDER ?? "registro-modico";
+  if (provider !== "registro-modico" && (provider !== "melhor-envio" ||
+      env.MELHOR_ENVIO_BASE_URL !== "https://melhorenvio.com.br" ||
+      !env.MELHOR_ENVIO_TOKEN?.trim() || !env.MELHOR_ENVIO_USER_AGENT?.trim())) return false;
   const required = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
     "SUPABASE_SECRET_KEY", "MERCADOPAGO_ACCESS_TOKEN", "MERCADOPAGO_WEBHOOK_SECRET",
-    "MELHOR_ENVIO_TOKEN", "MELHOR_ENVIO_USER_AGENT", "STORE_RATE_LIMIT_SECRET",
+    "STORE_RATE_LIMIT_SECRET",
     "RESEND_API_KEY", "STORE_EMAIL_FROM"];
   if (!required.every(key => Boolean(env[key]?.trim())) || !/^\d{8}$/.test(env.ORIGEM_CEP ?? "")) return false;
   try {
@@ -114,3 +117,4 @@ export async function createPaymentPreference(input: PreferenceInput, token: str
   if(typeof data.id!=="string"||!data.id||!url)throw new Error("invalid_preference_response");
   return {id:data.id as string,url};
 }
+
