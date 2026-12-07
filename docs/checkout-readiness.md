@@ -1,5 +1,11 @@
 # NobreDNA — preparação comercial, novembro de 2026
 
+## Treinamento privado
+
+- Aplique `supabase/store-demo-orders.sql`. A área administrativa inclui **Modo de teste** (`/admin?aba=teste`), com checkout próprio em três passos, a partir dos livros cadastrados, endereços fictícios e pagamento simulado. A tabela de frete cadastrada é usada quando completa; caso contrário, os valores e prazos são explicitamente ilustrativos.
+- Os registros de treinamento existem exclusivamente em `store_demo_orders`, com acesso restrito à administração. Teste aprovação, recusa, pendência, checklist, rastreio, entrega e pós-venda. Notificações são apenas registros demonstrativos no histórico. O pedido pode ser arquivado.
+- Este treinamento não ativa a loja: nenhuma credencial externa é usada, nem dado de pagamento coletado. Não há integração com o Mercado Pago para pedidos de teste, não envia e-mails e não altera estoque, pedidos, faturamento ou pós-venda reais. O checkout comercial permanece protegido pelo gate existente.
+
 ## Frete econômico (Registro Módico)
 
 - O adaptador de cotação pode usar `STORE_SHIPPING_PROVIDER=registro-modico`, sem token de Melhor Envio. Aplica a tabela de Impresso mais a taxa de registro por pacote, a partir do peso embalado do catálogo no banco, com máximo de 2000 g por pedido (uma expedição, um rastreamento).
@@ -59,5 +65,6 @@ nenhuma credencial de pagamento, endereço oficial ou dado comercial foi inventa
 - Não compartilhar a chave secreta do banco ou tokens de pagamento/entrega. Usar o projeto exclusivo e credenciais restritas quando suportadas.
 - O aceite do e-mail pelo Resend não comprova entrega ao destinatário; configurar monitoramento antes de comercializar.
 - As rotas de compra permanecem bloqueadas na prévia e por padrão, mesmo que algumas credenciais estejam presentes.
+
 
 

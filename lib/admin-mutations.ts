@@ -12,6 +12,8 @@ import {normalizeWhatsApp,validFollowUp,leadIdPattern,leadAdminHref} from "@/lib
 import {supportStatuses,type SupportStatus} from "@/lib/post-sale";
 import {bookSlug,coverExtension,maxCoverBytes,projectStages,validDocumentUrl,type ProjectStage} from "@/lib/admin-daily";
 import {parseModicoForm,productShippingReady,requiresPackageDimensions} from "@/lib/registro-modico";
+import {demoCatalog} from "@/lib/demo-store";
+import {demoDestinations,demoMethods,demoQuote,demoTransition,type DemoOrder} from "@/lib/demo-logic";
 
 // Business outcomes are explicit; the HTTP handler chooses JSON or a real
 // 303 navigation. Do not depend on a React Server Action redirect completing.
@@ -23,6 +25,44 @@ function redirect(location:string):never {throw new AdminMutationOutcome(locatio
 function back(message: string, tab?:string): never {
   const page=tab??(["invalid-product","incomplete-product","incomplete-product-dimensions","duplicate-product","save-error","stale-product","saved"].includes(message)?"livros":["shipping-error","invalid-shipping","shipping-saved","notification-attempt"].includes(message)?"pedidos&modo=online":message.startsWith("maintenance-")?"configuracoes":"");
   redirect(`/admin?mensagem=${encodeURIComponent(message)}${page?"&aba="+page:""}`);
+}
+
+// Private rehearsal only. These handlers never create real orders, payments,
+// shipping labels, change stock, send e-mail or invoke external providers.
+export async function createDemoOrder(form:FormData){
+ const access=await getStoreAccess();if(access.state!=="admin")back("denied");
+ const key=field(form,"request_key",36),method=field(form,"method",10),destination=field(form,"destination",20),payment=field(form,"payment_status",10),total=field(form,"total_cents",20),raw=field(form,"items",10000);
+ if(!leadIdPattern.test(key)||!Object.hasOwn(demoMethods,method)||!Object.hasOwn(demoDestinations,destination)||!["paid","pending","failed"].includes(payment))back("demo-invalid","teste");
+ const previous=await access.client.from("store_demo_orders").select("id").eq("request_key",key).maybeSingle();
+ if(previous.error)back("demo-error","teste");
+ if(previous.data)redirect("/admin?aba=teste&modo=pedidos&ficha="+previous.data.id+"&mensagem=demo-created");
+ let parsed:unknown;try{parsed=JSON.parse(raw)}catch{back("demo-invalid","teste")}
+ const {books,rates}=await demoCatalog(access.client);
+ const quote=demoQuote(parsed,books,rates);
+ if(!quote||String(quote.total_cents)!==total)back("demo-invalid","teste");
+ const {total_cents:_,...snapshot}=quote;
+ const result=await access.client.from("store_demo_orders").insert({...snapshot,request_key:key,method,destination,payment_status:payment,fulfillment_status:payment==="paid"?"preparing":"awaiting",paid_at:payment==="paid"?new Date().toISOString():null}).select("id").single();
+ if(result.error?.code==="23505"){
+  const retry=await access.client.from("store_demo_orders").select("id").eq("request_key",key).maybeSingle();
+  if(retry.data)redirect("/admin?aba=teste&modo=pedidos&ficha="+retry.data.id+"&mensagem=demo-created");
+ }
+ if(result.error||!result.data)back("demo-error","teste");
+ redirect("/admin?aba=teste&modo=pedidos&ficha="+result.data.id+"&mensagem=demo-created");
+}
+
+export async function updateDemoOrder(form:FormData){
+ const access=await getStoreAccess();if(access.state!=="admin")back("denied");
+ const id=field(form,"id",36),version=field(form,"version",80),action=field(form,"action",30),reason=field(form,"reason",30);
+ if(!leadIdPattern.test(id)||!Number.isFinite(Date.parse(version)))back("demo-invalid","teste");
+ const href="/admin?aba=teste&modo=pedidos&ficha="+id;
+ if(action==="ship"&&["checked_items","checked_address","checked_package"].some(key=>form.get(key)!=="on"))redirect(href+"&mensagem=demo-checklist");
+ const result=await access.client.from("store_demo_orders").select("*").eq("id",id).eq("updated_at",version).maybeSingle();
+ if(result.error||!result.data)redirect(href+"&mensagem=demo-stale");
+ const patch=demoTransition(result.data as DemoOrder,action,reason,new Date().toISOString());
+ if(!patch)redirect(href+"&mensagem=demo-stale");
+ const update=await access.client.from("store_demo_orders").update(patch).eq("id",id).eq("updated_at",version).select("id").maybeSingle();
+ if(update.error||!update.data)redirect(href+"&mensagem=demo-stale");
+ redirect(action==="archive"?"/admin?aba=teste&modo=pedidos&mensagem=demo-archived":href+"&mensagem=demo-saved");
 }
 
 export async function signIn(form: FormData) {
@@ -261,5 +301,6 @@ export async function reviewExpiredReservations() {
   revalidatePath("/admin");
   redirect(`/admin?aba=configuracoes&mensagem=maintenance-saved&liberadas=${result!.released}&revisao=${result!.awaiting_reconciliation}`);
 }
+
 
 
