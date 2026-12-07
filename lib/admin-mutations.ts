@@ -11,7 +11,7 @@ import { editorialEmailConfigured,sendEditorialNotifications } from "@/lib/edito
 import {normalizeWhatsApp,validFollowUp,leadIdPattern,leadAdminHref} from "@/lib/editorial-workspace";
 import {supportStatuses,type SupportStatus} from "@/lib/post-sale";
 import {bookSlug,coverExtension,maxCoverBytes,projectStages,validDocumentUrl,type ProjectStage} from "@/lib/admin-daily";
-import {parseModicoForm} from "@/lib/registro-modico";
+import {parseModicoForm,productShippingReady,requiresPackageDimensions} from "@/lib/registro-modico";
 
 // Business outcomes are explicit; the HTTP handler chooses JSON or a real
 // 303 navigation. Do not depend on a React Server Action redirect completing.
@@ -21,7 +21,7 @@ export class AdminMutationOutcome extends Error {
 function redirect(location:string):never {throw new AdminMutationOutcome(location)}
 
 function back(message: string, tab?:string): never {
-  const page=tab??(["invalid-product","incomplete-product","duplicate-product","save-error","stale-product","saved"].includes(message)?"livros":["shipping-error","invalid-shipping","shipping-saved","notification-attempt"].includes(message)?"pedidos&modo=online":message.startsWith("maintenance-")?"configuracoes":"");
+  const page=tab??(["invalid-product","incomplete-product","incomplete-product-dimensions","duplicate-product","save-error","stale-product","saved"].includes(message)?"livros":["shipping-error","invalid-shipping","shipping-saved","notification-attempt"].includes(message)?"pedidos&modo=online":message.startsWith("maintenance-")?"configuracoes":"");
   redirect(`/admin?mensagem=${encodeURIComponent(message)}${page?"&aba="+page:""}`);
 }
 
@@ -181,7 +181,13 @@ export async function saveProduct(form: FormData) {
     length_mm: integer(form, "length_mm", 1, 2000),
     updated_at: new Date().toISOString(),
   };
-  if (status === "active" && (!description || (!cover_url&&!hasFile) || !product.price_cents || !product.weight_g || !product.width_mm || !product.height_mm || !product.length_mm)) back("incomplete-product");
+  for (const key of ["weight_g", "width_mm", "height_mm", "length_mm"] as const) {
+    const raw=form.get(key);
+    if(raw!==null && (typeof raw!=="string" || (raw.trim()!=="" && product[key]===null))) back("invalid-product");
+  }
+  if (status === "active" && (!description || (!cover_url&&!hasFile) || !product.price_cents || !productShippingReady(product,process.env.STORE_SHIPPING_PROVIDER))) {
+    back(requiresPackageDimensions(process.env.STORE_SHIPPING_PROVIDER)?"incomplete-product-dimensions":"incomplete-product");
+  }
   if(hasFile){
     const href="/admin?aba=livros&ficha="+(id||"novo");
     if(file.size>maxCoverBytes)redirect(href+"&mensagem=cover-invalid");
@@ -255,4 +261,5 @@ export async function reviewExpiredReservations() {
   revalidatePath("/admin");
   redirect(`/admin?aba=configuracoes&mensagem=maintenance-saved&liberadas=${result!.released}&revisao=${result!.awaiting_reconciliation}`);
 }
+
 

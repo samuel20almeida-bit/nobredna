@@ -27,9 +27,9 @@ const HANDLING_DAYS = 2;
 export type NormalizedCart = {
   products: {
     id: string;
-    width: number;
-    height: number;
-    length: number;
+    width: number | null;
+    height: number | null;
+    length: number | null;
     weight: number;
     insurance_value: number;
     quantity: number;
@@ -166,6 +166,9 @@ export async function quoteShipping(
     return {options:[{id:"registro-modico",carrier:"Correios",service:"Impresso com Registro Módico",priceCents,days:rates.delivery_days+HANDLING_DAYS}],simulated:false};
   }
   const token = process.env.MELHOR_ENVIO_TOKEN;
+  if (cart.products.some(p=>[p.width,p.height,p.length].some(d=>typeof d!=="number"||!Number.isFinite(d)||d<=0))) {
+    return {options:[],simulated:false,notice:"As medidas de embalagem ainda precisam ser cadastradas para esta modalidade de frete."};
+  }
   // o padrão é o Centro de Curitiba, de onde a casa despacha
   const origin = (process.env.ORIGEM_CEP ?? "80010000").replace(/\D/g, "");
 
@@ -232,4 +235,5 @@ export async function quoteShipping(
 
   return { options, simulated: false };
 }
+
 

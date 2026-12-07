@@ -13,7 +13,8 @@ export function validAdminDestination(value: unknown): value is string {
 // failures still navigate to authoritative server state, never auto-retry.
 export const adminValidationMessages:Record<string,string>={
  "invalid-product":"Confira os campos do livro e os formatos informados.",
- "incomplete-product":"Para ativar o livro, preencha preço, sinopse, capa, peso e todas as medidas. Também é possível salvar como rascunho.",
+ "incomplete-product":"Para ativar o livro, preencha preço, sinopse, capa e peso com embalagem. As dimensões são opcionais no Registro Módico. Também é possível salvar como rascunho.",
+ "incomplete-product-dimensions":"Para ativar o livro com esta modalidade de frete, preencha preço, sinopse, capa, peso e todas as dimensões. Também é possível salvar como rascunho.",
  "duplicate-product":"Já existe um livro com esse endereço. Abra Endereço do livro e ajuste o identificador.",
  "cover-invalid":"Escolha uma capa JPG, PNG ou WebP de até 2 MB.",
  "cover-error":"Não foi possível enviar a capa. Confira a conexão e tente novamente.",
@@ -43,4 +44,5 @@ export function sameOriginAdminRequest(origin: string | null, requestUrl: string
     return origin === url.origin;
   } catch { return false; }
 }
+
 

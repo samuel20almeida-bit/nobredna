@@ -2,6 +2,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import type { NormalizedCart } from "@/lib/shipping";
 import { dedicatedProductionDatabase } from "./store-guard";
+import { productShippingReady } from "./registro-modico";
 
 // O cliente privilegiado fica exclusivamente no servidor. Nenhuma de suas
 // chamadas é exposta por rotas públicas enquanto as integrações não estiverem prontas.
@@ -21,7 +22,7 @@ export async function releaseExpiredReservations(): Promise<{ released: number; 
 
 type CommercialProduct = {
   id: string; slug: string; title: string; author: string; price_cents: number; stock: number;
-  weight_g: number; width_mm: number; height_mm: number; length_mm: number;
+  weight_g: number; width_mm: number | null; height_mm: number | null; length_mm: number | null;
 };
 
 export type ValidatedCart = {
@@ -53,10 +54,10 @@ export async function validateCommercialCart(raw: unknown): Promise<ValidatedCar
   const shipping: NormalizedCart = { products: [], units, totalCents: 0, totalWeightKg: 0 };
   for (const book of products) {
     const quantity = quantities.get(book.slug)!;
-    if (book.stock < quantity || !book.price_cents || !book.weight_g || !book.width_mm || !book.height_mm || !book.length_mm) return null;
+    if (book.stock < quantity || !book.price_cents || !productShippingReady(book,process.env.STORE_SHIPPING_PROVIDER)) return null;
     items.push({ product_id: book.id, quantity, unit_price_cents: book.price_cents, title: book.title });
-    shipping.products.push({ id: book.slug, quantity, width: book.width_mm / 10, height: book.height_mm / 10,
-      length: book.length_mm / 10, weight: book.weight_g / 1000, insurance_value: book.price_cents / 100 });
+    shipping.products.push({ id: book.slug, quantity, width: book.width_mm===null?null:book.width_mm / 10, height: book.height_mm===null?null:book.height_mm / 10,
+      length: book.length_mm===null?null:book.length_mm / 10, weight: book.weight_g / 1000, insurance_value: book.price_cents / 100 });
     shipping.totalCents += book.price_cents * quantity;
     shipping.totalWeightKg += book.weight_g / 1000 * quantity;
   }
@@ -89,3 +90,4 @@ export async function releaseUnsubmittedOrder(orderId: string): Promise<boolean>
   if (result.error) throw new Error("Não foi possível cancelar a reserva.");
   return result.data === true;
 }
+

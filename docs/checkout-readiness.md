@@ -38,7 +38,7 @@ nenhuma credencial de pagamento, endereço oficial ou dado comercial foi inventa
 
 - [ ] Aprovar a implantação das migrações `fulfillment.sql` e `maintenance.sql` no projeto dedicado. Não aplicar em projetos Aura ou outros clientes.
 - [ ] Conectar o banco à Vercel e confirmar login da administradora autorizada; proibir cadastro público. Validar acesso negado a não administradores.
-- [ ] Confirmar livros vendáveis, autoria, ISBN, capa, descrição, preço, estoque e dimensões com embalagem.
+- [ ] Confirmar livros vendáveis, autoria, ISBN, capa, descrição, preço, estoque e peso com embalagem. As dimensões são opcionais no cadastro para Registro Módico, mas o pacote deve atender aos limites dos Correios; para outro provedor, cadastre todas as medidas.
 - [x] Receber CNPJ, endereço comercial, e-mail, telefone e política de trocas/devoluções (25/11/2026). Razão social completa ainda precisa ser confirmada.
 - [ ] Confirmar se o endereço comercial também é o de expedição e confirmar o prazo de postagem; configurar origem de envio e remetente.
 - [ ] Configurar contas comerciais e credenciais em segredos do ambiente correto; webhook Mercado Pago do tópico payment, preferências e Melhor Envio.
@@ -59,4 +59,5 @@ nenhuma credencial de pagamento, endereço oficial ou dado comercial foi inventa
 - Não compartilhar a chave secreta do banco ou tokens de pagamento/entrega. Usar o projeto exclusivo e credenciais restritas quando suportadas.
 - O aceite do e-mail pelo Resend não comprova entrega ao destinatário; configurar monitoramento antes de comercializar.
 - As rotas de compra permanecem bloqueadas na prévia e por padrão, mesmo que algumas credenciais estejam presentes.
+
 

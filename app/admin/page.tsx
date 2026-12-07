@@ -11,6 +11,7 @@ import { AdminOrders } from "@/components/admin-orders";
 import { liveStoreEnabled } from "@/lib/store-public";
 import { AdminSupportSettings, AdminHelpShortcut } from "@/components/admin-help";
 import { AdminModicoSettings } from "@/components/admin-modico";
+import { requiresPackageDimensions } from "@/lib/registro-modico";
 import {leadIdPattern} from "@/lib/editorial-workspace";
 import { AdminDailyOverview } from "@/components/admin-daily-overview";
 import { AdminProjects } from "@/components/admin-projects";
@@ -66,7 +67,8 @@ const messages: Record<string, string> = {
   "not-configured": "O acesso ainda está em configuração.",
   denied: "Acesso não autorizado.",
   "invalid-product": "Confira os campos e os formatos informados.",
-  "incomplete-product": "Preencha preço, sinopse, capa e medidas para marcar o livro como ativo.",
+  "incomplete-product": "Preencha preço, sinopse, capa e peso com embalagem para marcar o livro como ativo.",
+  "incomplete-product-dimensions": "Preencha preço, sinopse, capa, peso e as dimensões para esta modalidade de frete.",
   "duplicate-product": "Já existe um livro com esse identificador.",
   "save-error": "Não foi possível salvar. Confira os dados e tente novamente.",
   "stale-product": "Este livro foi alterado (inclusive por uma compra). Atualize e revise o estoque antes de salvar.",
@@ -100,12 +102,12 @@ function ProductForm({ product }: { product?: Product }) {
       <Field name="price" label="Preço (R$)" placeholder="49,90" value={product?.price_cents ? (product.price_cents / 100).toFixed(2) : ""} />
       <Field name="stock" label="Estoque disponível" type="number" min={0} step="1" value={product?.stock ?? 0} required />
     </div>
-    <h3 className="border-t border-ink/10 pt-4 font-sans text-base font-semibold text-vinho">3. Medidas para calcular frete</h3><p className="text-xs text-ink/65">Considere o exemplar com a embalagem de postagem. Se ainda não souber, deixe como rascunho.</p>
+    <h3 className="border-t border-ink/10 pt-4 font-sans text-base font-semibold text-vinho">3. Frete e embalagem</h3><p className="text-xs text-ink/65">{requiresPackageDimensions(process.env.STORE_SHIPPING_PROVIDER)?"Informe o peso e as medidas do exemplar embalado antes de ativar.":"Para o Registro Módico, somente o peso do exemplar embalado é obrigatório. As dimensões são opcionais no cadastro, mas a embalagem deve respeitar as regras dos Correios."}</p>
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-      <Field name="weight_g" label="Peso (g)" type="number" min={1} step="1" value={product?.weight_g} />
-      <Field name="width_mm" label="Largura (mm)" type="number" min={1} step="1" value={product?.width_mm} />
-      <Field name="height_mm" label="Espessura (mm)" type="number" min={1} step="1" value={product?.height_mm} />
-      <Field name="length_mm" label="Comprimento (mm)" type="number" min={1} step="1" value={product?.length_mm} />
+      <Field name="weight_g" label="Peso com embalagem (g)" type="number" min={1} step="1" value={product?.weight_g} />
+      <Field name="width_mm" label={requiresPackageDimensions(process.env.STORE_SHIPPING_PROVIDER)?"Largura (mm)":"Largura (mm) · opcional"} type="number" min={1} step="1" value={product?.width_mm} />
+      <Field name="height_mm" label={requiresPackageDimensions(process.env.STORE_SHIPPING_PROVIDER)?"Espessura (mm)":"Espessura (mm) · opcional"} type="number" min={1} step="1" value={product?.height_mm} />
+      <Field name="length_mm" label={requiresPackageDimensions(process.env.STORE_SHIPPING_PROVIDER)?"Comprimento (mm)":"Comprimento (mm) · opcional"} type="number" min={1} step="1" value={product?.length_mm} />
     </div>
     <h3 className="border-t border-ink/10 pt-4 font-sans text-base font-semibold text-vinho">4. Disponibilidade na loja</h3>
     <label className="block text-sm font-medium">Situação<select name="availability" defaultValue={product?.published?"published":product?.status??"draft"} className={inputClass}><option value="draft">Rascunho — ainda estou preenchendo</option><option value="active">Pronto — não exibir na loja</option><option value="published">Publicar na livraria</option><option value="archived">Arquivar</option></select></label>
@@ -175,4 +177,5 @@ async function CatalogTab({client,focus,record}:{client:SupabaseClient;focus?:st
  {catalog.error?<p role="alert" className="admin-card p-6 text-sm text-vinho">Não foi possível carregar o catálogo.</p>:products.length===0?<div className="admin-card p-6 text-sm text-ink/70">{focus==="estoque"?"Nenhum livro publicado com estoque baixo.":"Nenhum livro comercial cadastrado. Comece pelo primeiro título com dados oficiais."}</div>:<div className="admin-card overflow-hidden divide-y divide-ink/10">{products.map(product=><div key={product.id} className="grid gap-3 px-4 py-5 sm:px-5 md:grid-cols-[1.25fr_1fr_auto] md:items-center"><div className="min-w-0"><p className="break-words font-semibold text-vinho">{product.title}</p><p className="mt-1 text-xs text-ink/60">{product.author}</p></div><div><p className="text-sm font-medium">{product.price_cents?prices.format(product.price_cents/100):"Preço pendente"} · {product.stock} em estoque</p><p className="mt-1 text-xs text-ink/65">{states[product.status]}{product.published?" · Publicado":" · Interno"}</p></div><div className="flex flex-wrap items-center gap-3"><Link href={base+"&ficha="+product.id} className="admin-secondary">Editar livro</Link><details><summary className="cursor-pointer text-xs font-semibold text-vinho">Ajustar estoque</summary><AdminMutationForm operation="updateStock" className="mt-3 flex flex-wrap items-end gap-2"><input type="hidden" name="id" value={product.id}/><input type="hidden" name="version" value={product.updated_at}/><label className="text-xs font-semibold">Quantidade disponível<input name="stock" type="number" min="0" max="1000000" step="1" required defaultValue={product.stock} className="admin-input mt-1 !w-28"/></label><AdminSubmit className="admin-secondary">Salvar</AdminSubmit></AdminMutationForm></details></div></div>)}</div>}
  </section>;
 }
+
 

@@ -3,6 +3,16 @@ export type RateBand = { maxGrams: number; baseCents: number };
 export type ModicoRates = { bands: RateBand[]; registration_cents: number; delivery_days: number };
 export const MODICO_MAX_GRAMS = 2000;
 
+export function requiresPackageDimensions(provider: string | undefined): boolean {
+  return (provider ?? 'registro-modico') !== 'registro-modico';
+}
+
+export function productShippingReady(product: {weight_g: number | null; width_mm: number | null; height_mm: number | null; length_mm: number | null}, provider: string | undefined): boolean {
+  const positiveInteger = (value: number | null) => typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+  return positiveInteger(product.weight_g) && (!requiresPackageDimensions(provider) ||
+    [product.width_mm, product.height_mm, product.length_mm].every(positiveInteger));
+}
+
 export function validModicoRates(value: unknown): ModicoRates | null {
   if (!value || typeof value !== 'object') return null;
   const data = value as Record<string, unknown>;
@@ -47,3 +57,4 @@ export function modicoPrice(rates: ModicoRates, grams: number): number | null {
   const band = rates.bands.find(b => grams <= b.maxGrams);
   return band ? band.baseCents + rates.registration_cents : null;
 }
+

@@ -26,7 +26,7 @@ create table public.store_products (
   updated_at timestamptz not null default now(),
   constraint complete_active_product check (status <> 'active' or (
     price_cents is not null and length(trim(description)) > 0 and cover_url is not null
-    and weight_g is not null and width_mm is not null and height_mm is not null and length_mm is not null
+    and weight_g is not null
   ))
 );
 
@@ -107,3 +107,4 @@ create policy "Admin reads order items" on public.store_order_items for select t
   using (exists (select 1 from public.store_admins where user_id = (select auth.uid())));
 
 commit;
+
