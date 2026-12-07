@@ -39,7 +39,8 @@ export async function POST(request: Request) {
   if (!isAdminOperation(operation)) return error(400);
   if(operation!=="saveProduct"&&length>128*1024)return error(413);
   try {
-    await handlers[operation](form);
+    if(operation==="requestEmailAccess")await mutations.requestEmailAccess(form,request.headers.get("origin"));
+    else await handlers[operation](form);
     return error(500); // every operation must report its outcome explicitly
   } catch (exception) {
     if (exception instanceof mutations.AdminMutationOutcome && validAdminDestination(exception.location)) {
@@ -51,4 +52,5 @@ export async function POST(request: Request) {
     return error(500);
   }
 }
+
 

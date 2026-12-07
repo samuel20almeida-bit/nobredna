@@ -6,7 +6,7 @@ import { getStoreAccess, storeClient } from "@/lib/store-admin";
 import { sendOrderNotifications } from "@/lib/store-notifications";
 import { releaseExpiredReservations } from "@/lib/store-commerce";
 import { leadStatuses, type LeadStatus } from "@/lib/editorial-leads";
-import { isAllowedAdminEmail } from "@/lib/admin-email";
+import { isAllowedAdminEmail, adminEmailCallback } from "@/lib/admin-email";
 import { editorialEmailConfigured,sendEditorialNotifications } from "@/lib/editorial-notifications";
 import {normalizeWhatsApp,validFollowUp,leadIdPattern,leadAdminHref} from "@/lib/editorial-workspace";
 import {supportStatuses,type SupportStatus} from "@/lib/post-sale";
@@ -36,12 +36,13 @@ export async function signIn(form: FormData) {
   redirect("/admin");
 }
 
-export async function requestEmailAccess(form:FormData){
+export async function requestEmailAccess(form:FormData,origin?:string|null){
   const client=await storeClient();
   if(!client)back("not-configured");
   const email=String(form.get("email")??"").trim().toLowerCase();
-  if(!isAllowedAdminEmail(email,process.env))back("email-access-error");
-  const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:"https://nobredna.vercel.app/auth/callback"}});
+  const callback=adminEmailCallback(origin);
+  if(!isAllowedAdminEmail(email,process.env)||!callback)back("email-access-error");
+  const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:callback}});
   if(error)back(error.status===429?"email-rate-limit":"email-access-error");
   back("email-sent");
 }
@@ -261,5 +262,6 @@ export async function reviewExpiredReservations() {
   revalidatePath("/admin");
   redirect(`/admin?aba=configuracoes&mensagem=maintenance-saved&liberadas=${result!.released}&revisao=${result!.awaiting_reconciliation}`);
 }
+
 
 
