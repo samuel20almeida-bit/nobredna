@@ -29,7 +29,7 @@ export function demoQuote(raw:unknown,books:DemoBook[],rates:ModicoRates|null) {
  return {items,weight_g:weight,subtotal_cents:subtotal,freight_cents:freight,delivery_days:table.delivery_days+2,total_cents:subtotal+freight,illustrative:!rates};
 }
 
-export type DemoOrder = {id:string;request_key:string;items:DemoItem[];weight_g:number;subtotal_cents:number;freight_cents:number;total_cents:number;delivery_days:number;illustrative:boolean;destination:keyof typeof demoDestinations;method:keyof typeof demoMethods;payment_status:DemoPayment;fulfillment_status:DemoFulfillment;support_status:DemoSupport;support_reason:keyof typeof demoReasons|null;tracking_code:string|null;created_at:string;updated_at:string;paid_at:string|null;shipped_at:string|null;delivered_at:string|null;support_created_at:string|null;support_resolved_at:string|null;archived_at:string|null};
+export type DemoOrder = {id:string;request_key:string;source:'admin'|'public';items:DemoItem[];weight_g:number;subtotal_cents:number;freight_cents:number;total_cents:number;delivery_days:number;illustrative:boolean;destination:keyof typeof demoDestinations;method:keyof typeof demoMethods;payment_status:DemoPayment;fulfillment_status:DemoFulfillment;support_status:DemoSupport;support_reason:keyof typeof demoReasons|null;tracking_code:string|null;created_at:string;updated_at:string;paid_at:string|null;shipped_at:string|null;delivered_at:string|null;support_created_at:string|null;support_resolved_at:string|null;archived_at:string|null};
 export function demoReference(id:string){return 'TESTE-'+id.slice(0,8).toUpperCase()}
 export function demoTransition(order:DemoOrder,action:unknown,reason:unknown,now:string):Partial<DemoOrder>|null {
  if(order.archived_at)return null;
@@ -45,3 +45,4 @@ export function demoTransition(order:DemoOrder,action:unknown,reason:unknown,now
  if(action==='support-resolve'&&order.support_status==='review')return {...stamp,support_status:'resolved',support_resolved_at:now};
  return null;
 }
+
