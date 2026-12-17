@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Bag, Close, Menu } from "@/components/icons";
 import { BrandSeal } from "@/components/brand-seal";
-import { useCart } from "@/lib/cart";
+import { EditorialSupport } from "./editorial-support";
 import { useConsultationCart } from "@/lib/consultation-cart";
 import { useStoreCart } from "@/lib/store-cart";
 
@@ -59,15 +59,15 @@ export function SiteNav() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
   const reduced = useReducedMotion();
-  const { count, ready } = useCart();
+
   const consultation = useConsultationCart();
   const store = useStoreCart();
-  const cartCount = store.enabled ? store.count : consultation.count + count;
-  const cartReady = store.enabled ? store.ready : ready && consultation.ready;
+  const cartCount = store.enabled ? store.count : consultation.count;
+  const cartReady = store.enabled ? store.ready : consultation.ready;
 
   // no topo de uma rota de hero escuro, a nav transparente precisa de tinta clara
   const invertida =
-    !scrolled && topoEscuro.some((r) => pathname.startsWith(r));
+    !scrolled && topoEscuro.some((r) => pathname===r);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -194,13 +194,14 @@ export function SiteNav() {
         )}
       </AnimatePresence>
     </header>
-    <nav aria-label="Navegação rápida" className="mobile-dock fixed z-40 grid grid-cols-4 md:hidden">
+    <nav aria-label="Navegação rápida" className="mobile-dock fixed z-40 grid grid-cols-5 md:hidden">
       {mobileTabs.map(item => {
         const active = item.matches.some(route => route==="/"?pathname==="/":pathname===route||pathname.startsWith(route+"/"));
         return <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} aria-current={active ? (pathname===item.href?"page":"location") : undefined} data-active={active} className="mobile-dock-tab">
           <span className="mobile-dock-icon"><DockIcon kind={item.kind}/></span><span>{item.label}</span>
         </Link>;
       })}
+      <EditorialSupport mobile/>
     </nav></>
   );
 }

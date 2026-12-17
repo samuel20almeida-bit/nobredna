@@ -510,3 +510,21 @@ header .brand-seal { filter: drop-shadow(0 3px 5px #24101530) drop-shadow(0 0 10
   .mobile-dock-tab,.faq-plus { transition:none; }
   .editorial-faq[open] > div { animation:none; }
 }
+
+/* A ajuda ocupa um lugar na navegação, sem cobrir a sacola. */
+.bag-confirmation { max-height: 90dvh; overflow: auto; overscroll-behavior: contain; }
+.bag-confirmation::backdrop { background: rgb(30 14 18 / .58); }
+html:has(.bag-confirmation[open]) { overflow: hidden; }
+#catalogo, #faq, [id^="obra-"] { scroll-margin-top: 88px; }
+@media (max-width: 767px) {
+  #catalogo, #faq, [id^="obra-"] { scroll-margin-top: 8px; }
+  .mobile-help > section { position:absolute; bottom:100%; right:0; max-height:calc(100dvh - 178px - env(safe-area-inset-bottom, 0px)); overflow:auto; overscroll-behavior:contain; }
+  .mobile-dock { gap: 1px; left: 6px; right: 6px; }
+  .mobile-dock-tab { font-size:clamp(.7rem,3.25vw,.84rem); }
+  main#conteudo :is(.text-sm, .text-xs), footer .text-sm, .admin-shell .text-sm { font-size: .975rem; line-height:1.5; }
+  main#conteudo :is(.text-ink\/60,.text-ink\/65,.text-ink\/70) { color: #5d4547; }
+  main#conteudo ol[aria-label="Etapas da jornada"] .text-xs {font-size:.75rem;line-height:1.25}
+  body :is(input,textarea,select) { font-size: max(16px,1rem); }
+  body:has(:is(input:not([type="checkbox"]):not([type="radio"]),textarea):focus) :is(.mobile-dock,.admin-dock) { display: none; }
+  button, a, summary { touch-action:manipulation; }
+}
