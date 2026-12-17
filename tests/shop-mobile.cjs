@@ -27,7 +27,16 @@ for(const width of [360,390,430,1366]){
  await p.getByText('Seus dados para contato').waitFor()
  const protocol="ND-"+"B".repeat(32)
  const intercepted=[]
- await p.route("**/api/contato",route=>route.fulfill({json:{ok:true,protocolo:protocol}}))
+ let registrations=0
+ await p.route("**/api/contato",route=>{
+  const payload=route.request().postDataJSON()
+  assert.equal(payload.email,"teste@example.invalid")
+  assert.equal(payload.consentimento,true)
+  assert.equal(intercepted.length,0)
+  registrations++
+  if(width===390&&registrations===1)return route.fulfill({status:503,json:{erro:"Registro indisponível"}})
+  return route.fulfill({json:{ok:true,protocolo:protocol}})
+ })
  await p.route("**/api/suporte",route=>route.fulfill({json:{whatsapp:width===430?null:"5541999990000"}}))
  await p.route("https://wa.me/**",route=>{intercepted.push(route.request().url());return route.fulfill({status:204})})
  await p.locator("input[name=nome]").fill("Bianca Exemplo")
@@ -35,9 +44,15 @@ for(const width of [360,390,430,1366]){
  await p.locator("input[name=cep]").fill("80010001")
  await p.getByRole("button",{name:/Revisar solicitação/}).click()
  await p.getByRole("checkbox",{name:/Autorizo/}).check()
- if(width===1366)await p.getByRole("checkbox",{name:/Continuar no WhatsApp/}).uncheck()
+ assert.equal(await p.getByRole("checkbox").count(),1)
  await p.getByRole("button",{name:/Solicitar/}).click()
+ if(width===390){
+  await p.getByText("Registro indisponível").waitFor()
+  assert.equal(intercepted.length,0)
+  await p.getByRole("button",{name:/Solicitar e abrir WhatsApp/}).click()
+ }
  await p.getByText(protocol,{exact:true}).waitFor()
+ assert.equal(await p.getByText("Ficar no site").count(),0)
  if(width===430){
   await p.getByText("Tentar novamente",{exact:true}).waitFor()
   await p.getByText("Ver ou copiar mensagem").click()
@@ -48,16 +63,17 @@ for(const width of [360,390,430,1366]){
   const url=new URL(await wa.getAttribute("href")),msg=url.searchParams.get("text")
   assert.equal(url.pathname,"/5541999990000")
   for(const txt of [protocol,"Ainda não paguei","138,80","Ave, Mulher!","Noiva Apaixonada"])assert.ok(msg.includes(txt))
-  assert.equal(msg.includes("80010-001"),width!==1366)
-  assert.equal(msg.includes("Bianca"),width!==1366)
+  assert.equal(msg.includes("80010-001"),true)
+  assert.equal(msg.includes("Bianca"),true)
   assert.doesNotMatch(msg,/Exemplo|teste@|Total pago/)
  }
  await p.waitForTimeout(1800)
- assert.equal(intercepted.length,width<430?1:0)
+ assert.equal(intercepted.length,width===430?0:1)
  await p.reload()
  await p.getByText(protocol,{exact:true}).waitFor()
  await p.waitForTimeout(1600)
- assert.equal(intercepted.length,width<430?1:0)
+ assert.equal(intercepted.length,width===430?0:1)
+ assert.equal(registrations,width===390?2:1)
  console.log("NOBRE_QA_CHAT",width,intercepted.length)
  await open('/publique')
  for(let txt of ['Minha trajetória e testemunho','Tenho apenas uma ideia','Organizar minhas ideias']) await p.getByText(txt,{exact:true}).click()
