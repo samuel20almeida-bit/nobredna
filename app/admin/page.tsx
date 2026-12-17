@@ -1,3 +1,4 @@
+import {ShopOverview,StockTab} from "@/components/shop-overview";
 import type { Metadata } from "next";
 import {Suspense} from "react";
 import type {SupabaseClient} from "@supabase/supabase-js";
@@ -111,7 +112,7 @@ function ProductForm({ product }: { product?: Product }) {
     </div>
     <h3 className="border-t border-ink/10 pt-4 font-sans text-base font-semibold text-vinho">4. Disponibilidade na loja</h3>
     <label className="block text-sm font-medium">Situação<select name="availability" defaultValue={product?.published?"published":product?.status??"draft"} className={inputClass}><option value="draft">Rascunho — ainda estou preenchendo</option><option value="active">Pronto — não exibir na loja</option><option value="published">Publicar na livraria</option><option value="archived">Arquivar</option></select></label>
-    <p className="text-sm leading-relaxed text-ink/65">{liveStoreEnabled()?"Títulos publicados e com estoque ficam disponíveis na livraria.":"A compra permanece desabilitada até a ativação da loja."}</p>
+    <p className="text-sm leading-relaxed text-ink/65">{liveStoreEnabled()?"Títulos publicados e com estoque ficam disponíveis na livraria.":"O catálogo comercial entra na vitrine quando a loja online for ativada. Até lá, a página de solicitações usa o acervo da editora."}</p>
     <AdminSubmit className={button}>{product ? "Salvar alterações" : "Cadastrar livro"}</AdminSubmit>
   </AdminMutationForm>;
 }
@@ -139,6 +140,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   const banner=notice&&<div role="status" className="mb-5 rounded-xl border border-vinho/15 bg-white p-4 text-sm text-vinho">{notice}{mensagem==="maintenance-saved" && /^\d{1,6}$/.test(liberadas??"") && /^\d{1,6}$/.test(revisao??"") && <p className="mt-1">Reservas liberadas: {liberadas} · Aguardam conciliação: {revisao}.</p>}</div>;
   const wrap=(content:React.ReactNode)=><AdminShell tab={tab} email={access.user.email??""} help={<AdminHelpShortcut/>}>{banner}<Suspense key={tab+":"+(origem??"")+":"+(status??"")+":"+(busca??"")+":"+(pagina??"")+":"+(foco??"")+":"+(ficha??"")+":"+(modo??"")+":"+(periodo??"")} fallback={<div role="status" className="admin-card p-6"><p className="text-sm font-medium text-vinho">Carregando informações…</p><div className="mt-4 h-24 animate-pulse rounded-xl bg-almond-deep motion-reduce:animate-none"/></div>}>{content}</Suspense></AdminShell>;
+  if(tab==="estoque")return wrap(<StockTab client={access.client}/>);
+  if(tab==="visao"&&!foco)return wrap(<ShopOverview client={access.client}/>);
   if(tab==="visao"||tab==="notificacoes")return wrap(<AdminDailyOverview client={access.client} notifications={tab==="notificacoes"} focus={foco} page={pagina}/>);
   if(tab==="projetos")return wrap(<AdminProjects client={access.client} record={ficha} source={origem} status={status} search={busca} page={pagina}/>);
   if(tab==="interessados")return wrap(<AdminCrm client={access.client} source={aba==="coautorias"?"coautoria":origem} status={status} search={busca} page={pagina} focus={foco} record={ficha}/>);
@@ -160,7 +163,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
 async function CatalogTab({client,focus,record}:{client:SupabaseClient;focus?:string;record?:string}){
  const started=performance.now(),base="/admin?aba=livros";
- const title=<AdminHeading eyebrow="Livraria" title="Livros e estoque" description="Cadastre, revise e organize os títulos oficiais da editora."/>;
+ const title=<AdminHeading eyebrow="Livraria" title="Meus livros" description="Cadastre, revise e organize os títulos oficiais da editora."/>;
  if(record==="novo")return <section id="catalogo">{title}<Link href={base} className="admin-secondary mb-4">← Voltar ao catálogo</Link><div className={card}><h2 className="font-sans text-base font-semibold text-vinho">Cadastrar livro</h2><ProductForm/></div></section>;
  if(record&&leadIdPattern.test(record)){
    const result=await client.from("store_products").select("id,title,author,slug,description,isbn,cover_url,price_cents,stock,weight_g,width_mm,height_mm,length_mm,status,published,updated_at").eq("id",record).maybeSingle();

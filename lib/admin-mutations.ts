@@ -216,7 +216,7 @@ export async function saveProduct(form: FormData) {
 export async function updateStock(form:FormData){
  const access=await getStoreAccess();if(access.state!=="admin")back("denied");
  const id=field(form,"id",36),version=field(form,"version",80),stockRaw=field(form,"stock",7);
- const href="/admin?aba=livros";
+ const href=form.get("returnTab")==="estoque"?"/admin?aba=estoque":"/admin?aba=livros";
  if(!leadIdPattern.test(id)||!Number.isFinite(Date.parse(version))||!/^\d{1,7}$/.test(stockRaw)||Number(stockRaw)>1000000)redirect(href+"&mensagem=stock-invalid");
  const result=await access.client.from("store_products").update({stock:Number(stockRaw),updated_at:new Date().toISOString()}).eq("id",id).eq("updated_at",version).select("id").maybeSingle();
  if(result.error||!result.data)redirect(href+"&mensagem="+(result.error?"save-error":"stale-product"));

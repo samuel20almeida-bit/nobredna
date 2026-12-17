@@ -4,15 +4,19 @@ import { BrandSeal } from "./brand-seal";
 import { AdminNavLink,AdminMutationForm,AdminSubmit,AdminMoreMenu } from "./admin-feedback";
 
 export const adminTabs = [
-  {id:"visao",label:"Meu dia",icon:"grid"},
+  {id:"visao",label:"Visão geral",icon:"grid"},
   {id:"interessados",label:"Atendimentos",icon:"people"},
   {id:"projetos",label:"Projetos",icon:"feather"},
-  {id:"livros",label:"Livraria",icon:"book"},
+  {id:"livros",label:"Meus livros",icon:"book"},
+  {id:"estoque",label:"Estoque",icon:"bag"},
   {id:"pedidos",label:"Pedidos",icon:"bag"},
   {id:"pos-venda",label:"Pós-venda",icon:"support"},
   {id:"configuracoes",label:"Configurações",icon:"settings"},
 ] as const;
 export type AdminTab=typeof adminTabs[number]["id"]|"notificacoes";
+
+const primary=adminTabs.filter(item=>["visao","livros","estoque","configuracoes"].includes(item.id));
+const extra=adminTabs.filter(item=>!primary.some(p=>p.id===item.id));
 
 export function AdminIcon({kind,size=20}:{kind:string;size?:number}){
   const paths:Record<string,ReactNode>={
@@ -37,8 +41,12 @@ export function AdminShell({tab,email,children,help}:{tab:AdminTab;email:string;
   return <div className="admin-shell min-h-screen bg-[#f5f2ee] pb-24 text-ink lg:pb-0 lg:grid lg:grid-cols-[252px_minmax(0,1fr)]">
     <aside className="border-b border-ink/10 bg-[#fffdf9] lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-b-0 lg:border-r">
       <div className="flex items-center gap-3 px-5 py-5 lg:px-6 lg:py-8"><BrandSeal size={42}/><div><span className="font-serif text-2xl leading-none text-vinho">NobreDNA</span><p className="mt-1 text-[10px] font-semibold uppercase tracking-[.14em] text-khaki-ink">Área da editora</p></div><Link href="/" className="ml-auto flex min-h-11 items-center gap-1 text-xs text-vinho lg:hidden"><AdminIcon kind="arrow" size={15}/>Site</Link></div>
-      <nav aria-label="Módulos administrativos" className="hidden lg:mt-5 lg:flex lg:flex-col lg:gap-1 lg:overflow-y-auto lg:px-4"><p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[.15em] text-ink/45">Menu principal</p>{adminTabs.map(item=><AdminNavLink key={item.id} href={item.id==="visao"?"/admin":"/admin?aba="+item.id} active={tab===item.id}><AdminIcon kind={item.icon}/><span>{item.label}</span></AdminNavLink>)}</nav>
-      <nav aria-label="Menu rápido" className="admin-dock fixed inset-x-0 bottom-0 z-[55] grid grid-cols-5 gap-1 border-t border-ink/10 bg-[#fffdf9] px-1 pt-1 lg:hidden">{adminTabs.filter(item=>['visao','interessados','projetos','pedidos'].includes(item.id)).map(item=><AdminNavLink key={item.id} href={item.id==="visao"?"/admin":"/admin?aba="+item.id} active={tab===item.id} dock><AdminIcon kind={item.icon}/><span>{item.id==="interessados"?"Atender":item.label}</span></AdminNavLink>)}<AdminMoreMenu active={['livros','pos-venda','configuracoes'].includes(tab)}>{adminTabs.filter(item=>['livros','pos-venda','configuracoes'].includes(item.id)).map(item=><AdminNavLink key={item.id} href={"/admin?aba="+item.id} active={tab===item.id}><AdminIcon kind={item.icon}/>{item.label}</AdminNavLink>)}</AdminMoreMenu></nav>
+      <nav aria-label="Módulos administrativos" className="hidden lg:mt-5 lg:flex lg:flex-col lg:gap-1 lg:overflow-y-auto lg:px-4"><p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[.15em] text-ink/45">Menu principal</p>{primary.map(item=><AdminNavLink key={item.id} href={item.id==="visao"?"/admin":"/admin?aba="+item.id} active={tab===item.id}><AdminIcon kind={item.icon}/><span>{item.label}</span></AdminNavLink>)}</nav>
+      <details open={extra.some(i=>i.id===tab)} className="hidden px-4 lg:block">
+        <summary className="cursor-pointer p-3 text-sm font-medium text-vinho">Histórico e atendimento</summary>
+        {extra.map(item=><AdminNavLink key={item.id} href={"/admin?aba="+item.id} active={tab===item.id}><AdminIcon kind={item.icon}/>{item.label}</AdminNavLink>)}
+      </details>
+      <nav aria-label="Menu rápido" className="admin-dock fixed inset-x-0 bottom-0 z-[55] grid grid-cols-5 gap-1 border-t border-ink/10 bg-[#fffdf9] px-1 pt-1 lg:hidden">{primary.map(item=><AdminNavLink key={item.id} href={item.id==="visao"?"/admin":"/admin?aba="+item.id} active={tab===item.id} dock><AdminIcon kind={item.icon}/><span>{item.id==="configuracoes"?"Ajustes":item.id==="visao"?"Início":item.id==="livros"?"Livros":item.label}</span></AdminNavLink>)}<AdminMoreMenu active={extra.some(item=>item.id===tab)}>{extra.map(item=><AdminNavLink key={item.id} href={"/admin?aba="+item.id} active={tab===item.id}><AdminIcon kind={item.icon}/>{item.label}</AdminNavLink>)}</AdminMoreMenu></nav>
       <div className="mt-auto hidden border-t border-ink/10 p-5 lg:block"><div className="mb-4 flex items-center gap-3"><div className="grid size-9 shrink-0 place-items-center rounded-full bg-vinho/10 font-semibold text-vinho">{email.charAt(0).toUpperCase()}</div><div className="min-w-0"><p className="text-sm font-semibold">Administradora</p><p className="truncate text-xs text-ink/60" title={email}>{email}</p></div></div><Link href="/" className="flex min-h-11 items-center justify-between rounded-lg border border-ink/10 px-3 text-sm text-vinho">Abrir site público <AdminIcon kind="arrow" size={16}/></Link><AdminMutationForm operation="signOut"><AdminSubmit className="mt-2 flex min-h-11 w-full items-center gap-2 px-3 text-sm text-ink/65" pendingText="Saindo…"><AdminIcon kind="logout" size={18}/> Sair da conta</AdminSubmit></AdminMutationForm></div>
     </aside>
     <div className="min-w-0"><header className="flex min-h-16 items-center justify-between gap-4 border-b border-ink/10 bg-[#fffdf9] px-5 lg:px-9"><p className="text-xs text-ink/60"><span className="hidden sm:inline">Painel da Casa / </span><span className="font-semibold text-vinho">{tab==="notificacoes"?"Notificações":adminTabs.find(item=>item.id===tab)?.label}</span></p><div className="flex shrink-0 items-center gap-2"><Link href="/admin?aba=notificacoes" aria-label="Central de notificações" aria-current={tab==="notificacoes"?"page":undefined} className={"flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold "+(tab==="notificacoes"?"bg-vinho text-white":"border border-vinho/20 text-vinho")}><AdminIcon kind="bell" size={18}/><span className="hidden sm:inline">Notificações</span></Link>{help}<AdminMutationForm operation="signOut" className="lg:hidden"><AdminSubmit className="admin-secondary px-2" pendingText="Saindo…"><AdminIcon kind="logout" size={17}/><span className="sr-only">Sair</span></AdminSubmit></AdminMutationForm></div></header><div className="mx-auto max-w-[1500px] px-4 py-7 sm:px-7 lg:px-9 lg:py-9">{children}</div></div>
