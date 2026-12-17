@@ -33,7 +33,7 @@ export default async function CheckoutPage() {
           <div className="mt-8 md:mt-10">
             <ConsultaCheckout />
           </div>
-          <p className="mt-8 text-center text-sm text-ink/65">Atendimento direto pela editora, sem redirecionamentos para outros aplicativos.</p>
+          <p className="mt-8 text-center text-sm text-ink/65">Você pode continuar pelo WhatsApp ou aguardar o contato da editora.</p>
         </div>
       </div>
     </>

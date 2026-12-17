@@ -1,5 +1,5 @@
 // Run against a local Next build at port 3050 with playwright-core and @sparticuz/chromium.
-// Uses an isolated browser context per viewport. No contact or payment form is submitted.
+// Contact submissions are mocked. No messages or real payments leave the browser.
 const {chromium}=require('playwright-core'),assert=require("node:assert/strict");
 (async()=>{const chrome=(await import('@sparticuz/chromium')).default; const browser=await chromium.launch({executablePath:await chrome.executablePath(),args:chrome.args.filter(t=>t!=='--single-process')});
 try{
@@ -25,6 +25,40 @@ for(const width of [360,390,430,1366]){
  await p.reload();await p.getByText(/138,80/).first().waitFor()
  await p.getByRole('button',{name:/Prosseguir/}).click()
  await p.getByText('Seus dados para contato').waitFor()
+ const protocol="ND-"+"B".repeat(32)
+ const intercepted=[]
+ await p.route("**/api/contato",route=>route.fulfill({json:{ok:true,protocolo:protocol}}))
+ await p.route("**/api/suporte",route=>route.fulfill({json:{whatsapp:width===430?null:"5541999990000"}}))
+ await p.route("https://wa.me/**",route=>{intercepted.push(route.request().url());return route.fulfill({status:204})})
+ await p.locator("input[name=nome]").fill("Bianca Exemplo")
+ await p.locator("input[name=email]").fill("teste@example.invalid")
+ await p.locator("input[name=cep]").fill("80010001")
+ await p.getByRole("button",{name:/Revisar solicitação/}).click()
+ await p.getByRole("checkbox",{name:/Autorizo/}).check()
+ if(width===1366)await p.getByRole("checkbox",{name:/Continuar no WhatsApp/}).uncheck()
+ await p.getByRole("button",{name:/Solicitar/}).click()
+ await p.getByText(protocol,{exact:true}).waitFor()
+ if(width===430){
+  await p.getByText("Tentar novamente",{exact:true}).waitFor()
+  await p.getByText("Ver ou copiar mensagem").click()
+  await p.getByText(/Ainda não paguei/).waitFor()
+ }else{
+  const wa=p.getByRole("link",{name:/Abrir WhatsApp da editora/})
+  await wa.waitFor()
+  const url=new URL(await wa.getAttribute("href")),msg=url.searchParams.get("text")
+  assert.equal(url.pathname,"/5541999990000")
+  for(const txt of [protocol,"Ainda não paguei","138,80","Ave, Mulher!","Noiva Apaixonada"])assert.ok(msg.includes(txt))
+  assert.equal(msg.includes("80010-001"),width!==1366)
+  assert.equal(msg.includes("Bianca"),width!==1366)
+  assert.doesNotMatch(msg,/Exemplo|teste@|Total pago/)
+ }
+ await p.waitForTimeout(1800)
+ assert.equal(intercepted.length,width<430?1:0)
+ await p.reload()
+ await p.getByText(protocol,{exact:true}).waitFor()
+ await p.waitForTimeout(1600)
+ assert.equal(intercepted.length,width<430?1:0)
+ console.log("NOBRE_QA_CHAT",width,intercepted.length)
  await open('/publique')
  for(let txt of ['Minha trajetória e testemunho','Tenho apenas uma ideia','Organizar minhas ideias']) await p.getByText(txt,{exact:true}).click()
  await p.getByRole("button",{name:'Registrar meu interesse'}).waitFor()
