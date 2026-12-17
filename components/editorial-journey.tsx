@@ -30,15 +30,9 @@ export function EditorialTimeline() {
   </div>;
 }
 
-const questions = [
-  ["Preciso ter um manuscrito pronto?","Não. A Casa acolhe ideias, projetos em andamento e manuscritos. A primeira conversa ajuda a entender em que etapa você está."],
-  ["Como funciona uma coautoria?","Uma obra coletiva reúne diferentes vozes em torno de um propósito. A equipe apresenta os temas, condições e oportunidades de cada projeto."],
-  ["Quais etapas a NobreDNA acompanha?","O percurso pode incluir escuta, organização, preparação, revisão, identidade visual e planejamento da publicação, conforme as necessidades do projeto."],
-  ["Quanto custa publicar um livro?","O investimento depende do formato e das necessidades da obra. Converse com a Casa para conhecer as possibilidades e receber orientação."],
-  ["Como começo a minha jornada?","Responda ao questionário editorial e registre seu contato diretamente no site. A equipe da Casa receberá sua solicitação para dar continuidade ao atendimento."],
-];
+import {defaultFaq,type FaqEntry} from "@/lib/public-faq";
 
-export function EditorialFaq({href="/publique#jornada"}:{href?:string}) {
+export function EditorialFaq({href="/publique#jornada",questions=defaultFaq}:{href?:string;questions?:FaqEntry[]}) {
   return <section id="faq" className="editorial-paper py-14 lg:py-20">
     <div className="mx-auto grid max-w-[1180px] gap-8 px-6 lg:grid-cols-[.75fr_1.25fr] lg:px-10">
       <div><p className="label">antes da primeira página</p><h2 className="mt-3 text-4xl text-vinho lg:text-5xl">Perguntas frequentes</h2><p className="mt-4 leading-relaxed text-ink/75">Entenda as etapas de publicação, os custos e as opções de coautoria.</p><Link href={href} className="mt-5 inline-flex min-h-11 items-center border-b border-vinho text-vinho">Apresentar meu livro</Link></div>

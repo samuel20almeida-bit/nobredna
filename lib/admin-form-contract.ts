@@ -1,4 +1,4 @@
-export const adminOperations = ["signIn", "requestEmailAccess", "verifyEmailAccess", "signOut", "updateEditorialLead", "updatePostSale", "updateSupportNumber", "retryEditorialEmails", "updateAdminPassword", "saveProduct", "updateFulfillment", "retryNotifications", "reviewExpiredReservations", "saveProject", "updateStock", "updateModicoRates"] as const;
+export const adminOperations = ["saveFaq","signIn", "requestEmailAccess", "verifyEmailAccess", "signOut", "updateEditorialLead", "updatePostSale", "updateSupportNumber", "retryEditorialEmails", "updateAdminPassword", "saveProduct", "updateFulfillment", "retryNotifications", "reviewExpiredReservations", "saveProject", "updateStock", "updateModicoRates"] as const;
 export type AdminOperation = typeof adminOperations[number];
 
 export function isAdminOperation(value: unknown): value is AdminOperation {
@@ -12,6 +12,7 @@ export function validAdminDestination(value: unknown): value is string {
 // Validation errors leave the entered fields intact. Stale records and auth
 // failures still navigate to authoritative server state, never auto-retry.
 export const adminValidationMessages:Record<string,string>={
+ "faq-invalid":"Revise as perguntas e respostas. Preencha os dois campos, evite perguntas repetidas e mantenha ao menos uma pergunta.",
  "invalid-product":"Confira os campos do livro e os formatos informados.",
  "incomplete-product":"Para ativar o livro, preencha preço, sinopse, capa e peso com embalagem. As dimensões são opcionais no Registro Módico. Também é possível salvar como rascunho.",
  "incomplete-product-dimensions":"Para ativar o livro com esta modalidade de frete, preencha preço, sinopse, capa, peso e todas as dimensões. Também é possível salvar como rascunho.",

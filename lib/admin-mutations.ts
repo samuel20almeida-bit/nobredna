@@ -1,3 +1,4 @@
+import {validFaq} from "./public-faq";
 import "server-only";
 
 import { revalidatePath } from "next/cache";
@@ -265,3 +266,20 @@ export async function reviewExpiredReservations() {
 
 
 
+
+export async function saveFaq(form:FormData){
+ const access=await getStoreAccess();
+ if(access.state!=="admin")back("denied");
+ const version=field(form,"version",36);
+ const q=form.getAll("question"),a=form.getAll("answer");
+ if(!leadIdPattern.test(version)||q.length!==a.length||q.length>15)back("faq-invalid","configuracoes");
+ const pairs=q.map((value,i)=>[String(value).trim(),String(a[i]).trim()])
+   .filter(([question,answer],i)=>!form.has("remove"+i)&&(question||answer));
+ if(!validFaq(pairs))back("faq-invalid","configuracoes");
+ const {data,error}=await access.client.from("editorial_support_settings")
+   .update({public_faq:pairs,faq_version:crypto.randomUUID()}).eq("singleton",true)
+   .eq("faq_version",version).select("singleton").maybeSingle();
+ if(!data||error)back("faq-error","configuracoes");
+ revalidatePath("/publique");
+ back("faq-saved","configuracoes");
+}

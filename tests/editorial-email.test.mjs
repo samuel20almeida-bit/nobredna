@@ -12,7 +12,8 @@ test("Book consultation receipt explains next steps without promising payment or
 test("Admin alert links to the private panel and omits personal lead details",()=>{
  const result=editorialEmailMessage({kind:"admin_alert",source:"coautoria",name:"Dado privado",protocol:"ND-"+"B".repeat(32)});
  assert.ok(!result.text.includes("Dado privado"));
- assert.match(result.text,/nobredna\.vercel\.app\/admin/);
+ assert.match(result.text,/nobredna\.com\.br\/admin/);
+ assert.match(result.subject,/Coautoria/);
  const purchase=editorialEmailMessage({kind:"admin_alert",source:"livros",name:"Teste",protocol:"ND-"+"B".repeat(32)});
  assert.match(purchase.text,/aba=pedidos&modo=solicitacoes/);
 });

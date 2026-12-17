@@ -5,6 +5,7 @@ import { isAdminOperation, sameOriginAdminRequest, validAdminDestination, type A
 export const dynamic = "force-dynamic";
 const headers = {"Cache-Control": "private, no-store"};
 const handlers: Record<AdminOperation, (form: FormData) => Promise<unknown>> = {
+  saveFaq: mutations.saveFaq,
   signIn: mutations.signIn,
   requestEmailAccess: mutations.requestEmailAccess,
   verifyEmailAccess: mutations.verifyEmailAccess,

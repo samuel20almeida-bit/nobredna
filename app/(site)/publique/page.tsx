@@ -1,9 +1,22 @@
+import {createClient} from "@supabase/supabase-js";
+import {storeConfig} from "@/lib/store-admin";
+import {defaultFaq,validFaq} from "@/lib/public-faq";
+async function readFaq(){
+  const config=storeConfig();
+  if(!config)return defaultFaq;
+  try{
+    const db=createClient(config.url,config.key,{auth:{persistSession:false,autoRefreshToken:false}});
+    const {data}=await db.from("editorial_support_settings").select("public_faq").eq("singleton",true).abortSignal(AbortSignal.timeout(3000)).maybeSingle();
+    return validFaq(data?.public_faq)?data.public_faq:defaultFaq;
+  }catch{return defaultFaq}
+}
+export const revalidate=300;
 import Link from "next/link";
 import { JornadaLegado } from "@/components/jornada-legado";
 import { EditorialFaq } from "@/components/editorial-journey";
 
 export const metadata = { title:"Publicar um livro", description:"Apresente seu projeto à NobreDNA ou participe de uma coautoria." };
-export default function PubliquePage(){
+export default async function PubliquePage(){
   return <>
     <section className="editorial-paper px-6 pb-12 pt-28 md:pb-16 md:pt-36">
       <div className="mx-auto max-w-5xl">
@@ -29,6 +42,6 @@ export default function PubliquePage(){
         <JornadaLegado/>
       </div>
     </section>
-    <EditorialFaq/>
+    <EditorialFaq questions={await readFaq()}/>
   </>;
 }

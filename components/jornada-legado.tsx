@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { journeyQuestions } from "@/lib/editorial-leads";
+import {checkoutRequest} from "@/lib/checkout-request";
 import { LeadReceipt } from "./lead-receipt";
 
 export function JornadaLegado({ coautoria = false }: { coautoria?: boolean }) {
@@ -18,8 +19,8 @@ export function JornadaLegado({ coautoria = false }: { coautoria?: boolean }) {
    if(nome.trim().length<2||(!email.trim()&&!telefone.trim())||(telefone.trim()&&!/^\d{10,13}$/.test(telefone.replace(/\D/g,"")))){setErro("Confira seu nome e informe um e-mail ou telefone válido.");setSalvando(false);return;}
    try{
      tentativa.current??=crypto.randomUUID();
-     const response=await fetch("/api/contato",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({requestId:tentativa.current,source:coautoria?"coautoria":"editorial",nome,email,telefone,respostas,consentimento})});
-     const data=await response.json();if(!response.ok||!data.protocolo)throw Error(data.erro??"Não foi possível registrar.");
+     const {response,data}=await checkoutRequest("/api/contato",{requestId:tentativa.current,source:coautoria?"coautoria":"editorial",nome,email,telefone,respostas,consentimento},15000,"Não conseguimos confirmar o envio. Tente novamente sem alterar as respostas.");
+     if(!response.ok||!data.protocolo)throw Error(data.erro??"Não foi possível registrar.");
      setProtocolo(data.protocolo);
    }catch(error){setErro(error instanceof Error?error.message:"Não foi possível registrar.")}finally{setSalvando(false)}
  }
@@ -27,7 +28,7 @@ export function JornadaLegado({ coautoria = false }: { coautoria?: boolean }) {
  if(protocolo)return <LeadReceipt protocol={protocolo}/>;
  return <div className="rounded-2xl border border-khaki/60 bg-almond-lift p-5 text-ink shadow-lift sm:p-8">
    <div className="flex flex-wrap items-center justify-between gap-3"><span className="rounded-full bg-vinho/10 px-3 py-1.5 text-xs font-semibold text-vinho">Etapa {respostas.length+1} de {perguntas.length+1}</span><span className="text-xs text-ink/65">{concluido?"Seus dados":"Sem compromisso · 2 minutos"}</span></div>
-   <div aria-label={respostas.length+" etapas concluídas"} role="progressbar" aria-valuemin={0} aria-valuemax={4} aria-valuenow={respostas.length} className="mt-4 flex gap-2">{Array.from({length:4},(_,i)=><span key={i} className={"h-1.5 flex-1 rounded-full "+(i<=respostas.length?"bg-vinho":"bg-almond-deep")}/>)}</div>
+   <div aria-label={respostas.length+" etapas concluídas"} role="progressbar" aria-valuemin={0} aria-valuemax={perguntas.length+1} aria-valuenow={respostas.length} className="mt-4 flex gap-2">{Array.from({length:perguntas.length+1},(_,i)=><span key={i} className={"h-1.5 flex-1 rounded-full "+(i<=respostas.length?"bg-vinho":"bg-almond-deep")}/>)}</div>
    <div key={respostas.length} className="journey-chapter mt-6">
     {!concluido?<><h3 ref={focus} tabIndex={-1} className="text-3xl leading-tight text-vinho outline-none">{passo.titulo}</h3><p className="mt-2 text-sm text-ink/70">Escolha a opção que mais combina com você.</p><div className="mt-5 grid gap-3">{passo.opcoes.map(opcao=><button key={opcao} type="button" onClick={()=>{interagiu.current=true;setRespostas([...respostas,opcao])}} className="group flex min-h-14 items-center gap-3 rounded-xl border border-khaki-ink/25 bg-white px-4 py-3 text-left text-sm text-ink transition-colors hover:border-vinho hover:bg-almond focus-visible:border-vinho sm:text-base"><span className="h-3.5 w-3.5 shrink-0 rounded-full border border-khaki-ink group-hover:bg-vinho"/><span className="flex-1">{opcao}</span><span aria-hidden="true" className="text-lg text-khaki-ink">→</span></button>)}</div></>:<>
       <h3 ref={focus} tabIndex={-1} className="text-3xl text-vinho outline-none">Seu legado já tem um começo.</h3>

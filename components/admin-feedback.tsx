@@ -40,6 +40,28 @@ export function AdminMutationForm({operation,children,className,recordVersion}:{
     if(typeof AbortSignal.timeout!=="function")return;
     event.preventDefault();
     const data=new FormData(event.currentTarget);
+    if(operation==="saveProduct"&&["active","published"].includes(String(data.get("availability")))){
+      const file=data.get("cover_file");
+      const checks:[string,string,boolean][]=[
+        ["description","sinopse",!String(data.get("description")??"").trim()],
+        ["cover_file","capa",!(file instanceof File&&file.size)&&!String(data.get("cover_url")??"").trim()],
+        ["price","preço maior que zero",!(Number(String(data.get("price")??"").replace(",","."))>0)],
+        ["weight_g","peso com embalagem",!(Number(data.get("weight_g"))>0)],
+      ];
+      if(data.get("_dimensions")==="1"){
+        for(const [key,label] of [["width_mm","largura"],["height_mm","espessura"],["length_mm","comprimento"]]){
+          checks.push([key,label,!(Number(data.get(key))>0)]);
+        }
+      }
+      const missing=checks.filter(c=>c[2]);
+      if(missing.length){
+        const msg="Para ativar o livro, confira "+missing.map(c=>c[1]).join(", ")+". Você também pode salvar como rascunho.";
+        setValidation(msg);
+        const el=event.currentTarget.elements.namedItem(missing[0][0]);
+        if(el instanceof HTMLElement){el.focus({preventScroll:true});el.scrollIntoView({block:"center"})}
+        return;
+      }
+    }
     const from=window.location.href;
     running.current=true;
     setPending(true);
@@ -71,10 +93,11 @@ export function AdminMutationForm({operation,children,className,recordVersion}:{
     finally{running.current=false;setPending(false)}
   }
   return <MutationContext.Provider value={{pending,locked}}>
-    <form action="/admin/mutation" method="post" encType="multipart/form-data" onSubmit={submit} onChange={()=>{if(confirmation && !refreshing)setConfirmation(null)}} aria-busy={pending} className={className}>
+    <form action="/admin/mutation" method="post" encType="multipart/form-data" onSubmit={submit} onChange={()=>{if(validation)setValidation("");if(confirmation && !refreshing)setConfirmation(null)}} aria-busy={pending} className={className}>
       <input type="hidden" name="_operation" value={operation}/>
+      {operation==="saveProduct"&&validation&&<p role="alert" className="sticky top-2 z-10 mb-3 rounded-xl bg-amber-100 p-3 text-amber-950">{validation}</p>}
       {recordVersion ? <fieldset key={recordVersion} className="contents" disabled={pending || locked}>{children}</fieldset> : children}
-      {validation&&<p role="alert" className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">{validation}</p>}
+      {operation!=="saveProduct"&&validation&&<p role="alert" className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">{validation}</p>}
       {uncertain&&<div role="alert" className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"><p>Não foi possível confirmar a operação. Atualize a página para conferir o resultado antes de tentar novamente.</p><button type="button" onClick={()=>window.location.reload()} className="admin-secondary mt-2">Atualizar dados</button></div>}
       {confirmation&&<p role="status" className="mt-3 text-sm font-semibold text-vinho">{refreshing?"Atendimento salvo. Atualizando a ficha…":"Atendimento salvo."}</p>}
       {destination&&<p role="status" className="mt-3 text-xs text-ink/70">Resposta recebida. <a className="font-semibold text-vinho underline" href={destination}>Abrir resultado</a></p>}

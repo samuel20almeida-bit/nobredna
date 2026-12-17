@@ -1,3 +1,4 @@
+import {FaqSettings} from "@/components/faq-settings";
 import {ShopOverview,StockTab} from "@/components/shop-overview";
 import type { Metadata } from "next";
 import {Suspense} from "react";
@@ -34,6 +35,9 @@ const inputClass = "mt-1 w-full rounded-xl border border-ink/20 bg-white px-3 py
 const button = "rounded-full bg-vinho px-5 py-3 text-sm font-medium text-white hover:bg-vinho-soft";
 const card = "rounded-3xl border border-ink/10 bg-almond-lift p-5 shadow-lift sm:p-7";
 const messages: Record<string, string> = {
+  "faq-saved":"Perguntas frequentes atualizadas.",
+  "faq-invalid":"Revise as perguntas e respostas e mantenha pelo menos uma pergunta publicada.",
+  "faq-error":"Não foi possível salvar. Reabra as perguntas e confira a última versão.",
   "stock-saved":"Estoque atualizado com sucesso.",
   "stock-invalid":"Informe a quantidade disponível de exemplares.",
   "cover-invalid":"Escolha uma capa JPG, PNG ou WebP de até 2 MB.",
@@ -89,6 +93,7 @@ function Field({ name, label, value, required = false, type = "text", placeholde
 
 function ProductForm({ product }: { product?: Product }) {
   return <AdminMutationForm operation="saveProduct" className="mt-5 space-y-4">
+    <input type="hidden" name="_dimensions" value={requiresPackageDimensions(process.env.STORE_SHIPPING_PROVIDER)?"1":"0"}/>
     {product && <><input type="hidden" name="id" value={product.id} /><input type="hidden" name="version" value={product.updated_at} /></>}
     <h3 className="font-sans text-base font-semibold text-vinho">1. Dados do livro</h3>
     <div className="grid gap-4 sm:grid-cols-2">
@@ -155,7 +160,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     <AdminHeading eyebrow="Área privada" title="Configurações" description="Gerencie seu acesso à Casa e as rotinas da loja."/>
     <div className="grid gap-5 xl:grid-cols-2"><section className="admin-card p-6"><h2 className="font-sans text-lg font-semibold">Sua conta</h2><p className="mt-2 break-all text-sm text-ink/65">{access.user.email}</p><p className="mt-4 text-sm leading-relaxed text-ink/70">Crie ou altere sua senha para entrar sem depender do link de e-mail. Escolha uma senha exclusiva para a editora.</p><AdminMutationForm operation="updateAdminPassword" className="mt-5 space-y-4"><label className="block text-sm font-medium">Nova senha<input type="password" name="password" minLength={12} maxLength={128} autoComplete="new-password" required className={inputClass}/></label><label className="block text-sm font-medium">Confirmar senha<input type="password" name="confirmation" minLength={12} maxLength={128} autoComplete="new-password" required className={inputClass}/></label><AdminSubmit>Salvar senha</AdminSubmit></AdminMutationForm></section><section className="admin-card p-6"><h2 className="font-sans text-lg font-semibold">Operação comercial</h2><p className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-950">{liveStoreEnabled()?"Loja habilitada. Acompanhe pagamentos, frete e expedição no módulo Pedidos.":"Loja em preparação: pagamentos reais e frete aguardam configuração e validação."}</p><div className="mt-5 rounded-xl border border-ink/10 p-4"><h3 className="font-sans text-sm font-semibold">E-mails transacionais</h3><p className="mt-2 text-sm text-ink/70">Confirmações: {editorialEmailConfigured()?"Provedor configurado · validar entrega":"Aguardando remetente verificado e credenciais"}.</p><p className="mt-2 text-sm text-ink/70">Avisos à editora: {editorialAdminAlertConfigured()?"Destinatário configurado":"Aguardando e-mail da equipe"}.</p><p className="mt-3 text-xs leading-relaxed text-ink/60">Cada solicitação fica salva mesmo sem e-mail. O estado de envio aparece na ficha do interessado.</p></div><h3 className="mt-5 font-sans text-sm font-semibold">Manutenção de estoque</h3><p className="mt-2 text-sm leading-relaxed text-ink/65">Libera somente reservas expiradas que nunca chegaram ao provedor. Pagamentos iniciados ficam aguardando conciliação.</p><AdminMutationForm operation="reviewExpiredReservations" className="mt-4"><AdminSubmit className="admin-secondary" pendingText="Verificando…">Verificar reservas expiradas</AdminSubmit></AdminMutationForm></section></div>
     <div className="mt-5"><AdminModicoSettings client={access.client}/></div>
-    <div className="mt-5"><AdminSupportSettings client={access.client}/></div>
+    <FaqSettings client={access.client}/><div className="mt-5"><AdminSupportSettings client={access.client}/></div>
   </>);
 
   return wrap(<CatalogTab client={access.client} focus={foco} record={ficha}/>);
