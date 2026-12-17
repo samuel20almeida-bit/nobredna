@@ -3,10 +3,14 @@ import { catalogoConsulta } from "./catalogo-consulta.ts";
 export const journeyBase = [
   { titulo:"Que tipo de história deseja compartilhar?", opcoes:["Minha trajetória e testemunho","Fé e reflexões","Memórias e histórias de família","Ainda estou descobrindo"] },
   { titulo:"Onde você está nessa jornada?", opcoes:["Tenho apenas uma ideia","Já comecei a escrever","Tenho um manuscrito pronto"] },
-  { titulo:"Como gostaria de publicar?", opcoes:["Uma obra autoral","Uma coautoria","Quero entender as possibilidades"] }
+  { titulo:"Em que você mais precisa de ajuda?", opcoes:["Organizar minhas ideias","Preparar e revisar o texto","Publicar e lançar o livro","Entender custos e prazos"] }
 ];
 export function journeyQuestions(coautoria=false) {
-  return coautoria ? [...journeyBase.slice(0,2),{titulo:"O que procura em uma coautoria?",opcoes:["Compartilhar meu testemunho","Escrever com apoio de outras autoras","Conhecer os próximos projetos"]}] : journeyBase;
+  return coautoria ? [
+    {titulo:"O que você gostaria de fazer?",opcoes:["Compartilhar meu testemunho","Escrever sobre um tema","Conhecer os próximos projetos"]},
+    {titulo:"Qual assunto mais interessa a você?",opcoes:["Fé e vida cristã","Família e relacionamentos","Superação e recomeços","Outro tema ou ainda estou escolhendo"]},
+    {titulo:"O que você quer saber primeiro?",opcoes:["Temas e datas das coletâneas","Como escrever meu capítulo","Investimento e condições de participação"]}
+  ] : journeyBase;
 }
 
 export const leadSources = ["editorial","coautoria","livros"] as const;

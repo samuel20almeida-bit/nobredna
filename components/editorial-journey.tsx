@@ -41,7 +41,7 @@ const questions = [
 export function EditorialFaq({href="/publique#jornada"}:{href?:string}) {
   return <section id="faq" className="editorial-paper py-14 lg:py-20">
     <div className="mx-auto grid max-w-[1180px] gap-8 px-6 lg:grid-cols-[.75fr_1.25fr] lg:px-10">
-      <div><p className="label">antes da primeira página</p><h2 className="mt-3 text-4xl text-vinho lg:text-5xl">Vamos conversar?</h2><p className="mt-4 leading-relaxed text-ink/75">Algumas respostas para quem deseja dar o primeiro passo.</p><Link href={href} className="mt-5 inline-flex min-h-11 items-center border-b border-vinho text-vinho">Inicie sua jornada</Link></div>
+      <div><p className="label">antes da primeira página</p><h2 className="mt-3 text-4xl text-vinho lg:text-5xl">Perguntas frequentes</h2><p className="mt-4 leading-relaxed text-ink/75">Entenda as etapas de publicação, os custos e as opções de coautoria.</p><Link href={href} className="mt-5 inline-flex min-h-11 items-center border-b border-vinho text-vinho">Apresentar meu livro</Link></div>
       <div className="space-y-3">{questions.map(([q,a])=><details key={q} className="editorial-faq editorial-card"><summary className="flex min-h-14 cursor-pointer items-center justify-between gap-4 px-5 py-4 font-serif text-xl text-vinho"><span>{q}</span><span aria-hidden="true" className="faq-plus">+</span></summary><div className="px-5 pb-5 leading-relaxed text-ink/75">{a}</div></details>)}</div>
     </div>
   </section>;

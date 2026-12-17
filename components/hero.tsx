@@ -16,18 +16,13 @@ export function Hero() {
             Toda história merece deixar <em className="block text-vinho">um legado.</em>
           </h1>
           <p className="mt-4 max-w-[34rem] text-base leading-[1.6] text-ink/75 md:mt-7 md:leading-[1.9] lg:text-[1.1rem]">
-            Histórias reais em livros memoráveis. A NobreDNA acolhe autoras,
-            coautorias e projetos editoriais — da primeira conversa à publicação.
+            Histórias reais em livros memoráveis.
           </p>
-          <div className="mt-5 flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-7 md:mt-7 md:gap-4">
-            <Link href="/publique" className="inline-flex min-h-14 w-full items-center justify-center bg-vinho px-5 py-4 text-center font-serif text-[1.2rem] text-almond transition-colors hover:bg-vinho-soft rounded-xl shadow-lift sm:w-auto sm:px-7">
-              Quero publicar minha história
-            </Link>
-            <Link href="/livros#catalogo" className="inline-flex min-h-11 items-center font-serif text-[1.2rem] italic text-vinho underline decoration-khaki-ink/45 underline-offset-4 hover:text-ink">
-              Escolher um livro
-            </Link>
+          <div className="mt-6 grid max-w-md gap-3 sm:grid-cols-2">
+            <Link href="/livros#catalogo" className="inline-flex min-h-14 items-center justify-center rounded-xl bg-vinho px-4 font-medium text-white hover:bg-vinho-soft">Comprar um livro</Link>
+            <Link href="/publique" className="inline-flex min-h-14 items-center justify-center rounded-xl border border-vinho px-4 font-medium text-vinho hover:bg-almond-lift">Quero publicar</Link>
+            <Link href="/sobre" className="inline-flex min-h-11 items-center justify-center text-vinho underline underline-offset-4 sm:col-span-2">Conhecer a NobreDNA</Link>
           </div>
-          <p className="mt-9 hidden text-xs font-medium uppercase tracking-[0.15em] text-khaki-ink md:block">Autorais · Coautorias · Projetos</p>
         </div>
 
         <div className="mx-auto w-full max-w-[190px] sm:max-w-[300px] md:max-w-[410px] lg:max-w-none">
