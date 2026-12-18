@@ -15,7 +15,7 @@ export async function sendEditorialNotifications(leadId:string){
  if(!editorialEmailConfigured())return;
  const db=commerceClient();
  const [leadResult,jobResult]=await Promise.all([
-  db.from("editorial_leads").select("id,protocol,source,customer_name,email").eq("id",leadId).maybeSingle(),
+  db.from("editorial_leads").select("id,protocol,source,customer_name,email,details").eq("id",leadId).maybeSingle(),
   db.from("editorial_notifications").select("id,kind,status,attempts,recipient,first_attempt_at,next_attempt_at,updated_at").eq("lead_id",leadId).in("status",["pending","failed","sending"]),
  ]);
  const lead=leadResult.data;
@@ -32,7 +32,7 @@ export async function sendEditorialNotifications(leadId:string){
   const stamp=new Date(now).toISOString();
   const claim=await db.from("editorial_notifications").update({status:"sending",attempts:job.attempts+1,recipient,first_attempt_at:job.first_attempt_at??stamp,updated_at:stamp,failure_code:null}).eq("id",job.id).eq("status",job.status).eq("updated_at",job.updated_at).select("id").maybeSingle();
   if(claim.error||!claim.data)continue;
-  const message=editorialEmailMessage({protocol:lead.protocol,source:lead.source as LeadSource,kind:job.kind==="receipt"?"receipt":"admin_alert",name:lead.customer_name,id:lead.id});
+  const message=editorialEmailMessage({protocol:lead.protocol,source:lead.source as LeadSource,kind:job.kind==="receipt"?"receipt":"admin_alert",name:lead.customer_name,id:lead.id,details:lead.details});
   let failure="network_error",retryable=true;
   try{
    const result=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,"Content-Type":"application/json","Idempotency-Key":`nobredna-editorial-${job.id}`},body:JSON.stringify({from:process.env.STORE_EMAIL_FROM,to:[recipient],...message,...(process.env.STORE_EMAIL_REPLY_TO?{reply_to:process.env.STORE_EMAIL_REPLY_TO}:{})}),signal:AbortSignal.timeout(10000)});

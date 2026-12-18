@@ -1,3 +1,4 @@
+import type {Livro} from "./vitrine.ts";
 import { catalogoConsulta } from "./catalogo-consulta.ts";
 
 export const journeyBase = [
@@ -24,7 +25,7 @@ const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a
 const text=(value:unknown,max:number)=>typeof value==="string"&&value.trim().length<=max?value.trim():null;
 export type LeadInsert={id:string;source:LeadSource;customer_name:string;email:string|null;phone:string|null;details:Record<string,unknown>;consent:boolean};
 
-export function validateEditorialLead(raw:unknown):LeadInsert|null {
+export function validateEditorialLead(raw:unknown, catalog?:readonly Livro[]):LeadInsert|null {
   if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
   const b=raw as Record<string,unknown>;
   if(typeof b.requestId!=="string"||!uuidPattern.test(b.requestId)||!leadSources.includes(b.source as LeadSource)||b.consentimento!==true)return null;
@@ -36,16 +37,22 @@ export function validateEditorialLead(raw:unknown):LeadInsert|null {
   const source=b.source as LeadSource;
   let details:Record<string,unknown>;
   if(source==="livros"){
-    if(!Array.isArray(b.itens)||b.itens.length<1||b.itens.length>catalogoConsulta.length)return null;
+    if(!Array.isArray(b.itens)||b.itens.length<1||b.itens.length>Math.min(12,(catalog??catalogoConsulta).length))return null;
     const cep=text(b.cep??"",12)?.replace(/\D/g,"");
     if(cep===undefined||cep!==""&&!/^\d{8}$/.test(cep))return null;
     const seen=new Set<string>();const items=[];
     for(const line of b.itens){
       if(!line||typeof line!=="object"||typeof line.slug!=="string"||!Number.isInteger(line.qty)||line.qty<1||line.qty>12||seen.has(line.slug))return null;
-      const book=catalogoConsulta.find(x=>x.slug===line.slug);if(!book)return null;
-      seen.add(line.slug);items.push({slug:book.slug,titulo:book.titulo,quantidade:line.qty});
+      const current=catalog?.find(x=>x.slug===line.slug);
+      if(catalog&&!current)return null;
+      const book=current??catalogoConsulta.find(x=>x.slug===line.slug);if(!book)return null;
+      if(current&&(current.estoque>0&&line.qty>current.estoque||line.preco!==current.precoCentavos||line.reposicao!==(current.estoque===0)))return null;
+      seen.add(line.slug);items.push({slug:book.slug,titulo:book.titulo,quantidade:line.qty,...(current?{unitario:current.precoCentavos,reposicao:current.estoque===0,peso:current.pesoEmbaladoG}:{})});
     }
-    details={itens:items,cep:cep||null};
+    details={itens:items,cep:cep||null,...(catalog?{
+     subtotal:items.reduce((sum,it)=>sum+(it.unitario??0)*it.quantidade,0),
+     peso:items.reduce((sum,it)=>sum+(it.peso??0)*it.quantidade,0)
+    }:{})};
   }else{
     const questions=journeyQuestions(source==="coautoria");
     if(!Array.isArray(b.respostas)||b.respostas.length!==questions.length)return null;

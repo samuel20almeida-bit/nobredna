@@ -79,7 +79,7 @@ export async function updateModicoRates(form:FormData){
  if(!rates||typeof version!=="string"||!Number.isFinite(Date.parse(version)))back("modico-invalid","configuracoes");
  const result=await access.client.from("store_modico_rates").update({...rates,updated_at:new Date().toISOString()}).eq("singleton",true).eq("updated_at",version).select("singleton").maybeSingle();
  if(result.error||!result.data)back("modico-error","configuracoes");
- revalidatePath("/admin");back("modico-saved","configuracoes");
+ revalidatePath("/checkout");revalidatePath("/admin");back("modico-saved","configuracoes");
 }
 
 export async function updateSupportNumber(form:FormData){
@@ -210,7 +210,7 @@ export async function saveProduct(form: FormData) {
     : await access.client.from("store_products").insert(product).select("id").single();
   if (result.error || !result.data) back(result.error?.code === "23505" ? "duplicate-product" : !result.error && id ? "stale-product" : "save-error");
   revalidatePath("/admin");
-  revalidatePath("/livros");
+  revalidatePath("/livros");revalidatePath("/livros/[slug]","page");revalidatePath("/checkout");
   redirect("/admin?aba=livros&ficha="+result.data.id+"&mensagem=saved");
 }
 
@@ -221,7 +221,7 @@ export async function updateStock(form:FormData){
  if(!leadIdPattern.test(id)||!Number.isFinite(Date.parse(version))||!/^\d{1,7}$/.test(stockRaw)||Number(stockRaw)>1000000)redirect(href+"&mensagem=stock-invalid");
  const result=await access.client.from("store_products").update({stock:Number(stockRaw),updated_at:new Date().toISOString()}).eq("id",id).eq("updated_at",version).select("id").maybeSingle();
  if(result.error||!result.data)redirect(href+"&mensagem="+(result.error?"save-error":"stale-product"));
- revalidatePath("/livros");redirect(href+"&mensagem=stock-saved");
+ revalidatePath("/livros");revalidatePath("/livros/[slug]","page");revalidatePath("/checkout");redirect(href+"&mensagem=stock-saved");
 }
 
 export async function saveProject(form:FormData){

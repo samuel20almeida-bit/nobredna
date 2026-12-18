@@ -1,3 +1,4 @@
+import {SimuladorFrete} from "./simulador-frete";
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {AdminMutationForm,AdminSubmit} from './admin-feedback';
 import {validModicoRates} from '@/lib/registro-modico';
@@ -14,6 +15,6 @@ export async function AdminModicoSettings({client}:{client:SupabaseClient}) {
  <label className="block text-sm font-medium">Tabela de Impresso (sem Registro Módico)<textarea name="bands" required rows={9} maxLength={5000} className="admin-input mt-2 w-full font-mono" defaultValue={rates?.bands.map(b=>`${b.maxGrams};${money(b.baseCents)}`).join('\n')??''} placeholder="Peso máximo em gramas; preço em reais"/></label>
  <p className="text-xs text-ink/65">Uma faixa por linha, com peso máximo e tarifa separados por ponto e vírgula. Comece pela menor faixa e termine em 2000 g. Não inclua o registro no preço da faixa.</p>
  <div className="grid gap-4 sm:grid-cols-2"><label className="text-sm font-medium">Registro por pacote (R$)<input name="registration" className="admin-input mt-2" required defaultValue={money(data.registration_cents)} inputMode="decimal"/></label><label className="text-sm font-medium">Prazo máximo de transporte (dias úteis)<input type="number" name="days" className="admin-input mt-2" required min={1} max={120} defaultValue={data.delivery_days??''}/></label></div>
- <p className="text-xs text-ink/65">O checkout acrescenta dois dias úteis para preparação. O prazo informado deve cobrir os destinos atendidos.</p><AdminSubmit>Salvar tabela de frete</AdminSubmit></AdminMutationForm>}
+ <p className="text-xs text-ink/65">O checkout acrescenta dois dias úteis para preparação. O prazo informado deve cobrir os destinos atendidos.</p><SimuladorFrete/><AdminSubmit>Salvar tabela de frete</AdminSubmit></AdminMutationForm>}
  </section>;
 }

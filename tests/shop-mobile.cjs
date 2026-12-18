@@ -3,25 +3,36 @@
 const {chromium}=require('playwright-core'),assert=require("node:assert/strict");
 (async()=>{const chrome=(await import('@sparticuz/chromium')).default; const browser=await chromium.launch({executablePath:await chrome.executablePath(),args:chrome.args.filter(t=>t!=='--single-process')});
 try{
-for(const width of [360,390,430,1366]){
+for(const width of [320,360,390,430,1366]){
  const p=await browser.newPage({viewport:{width,height:844},isMobile:width<600,hasTouch:true});p.setDefaultTimeout(6000)
  const errors=[];p.on("pageerror",e=>errors.push(e.message))
  async function open(path){await p.goto("http://127.0.0.1:3050"+path);await p.waitForTimeout(250);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path+' overflow');if(errors.length)throw Error(errors.join(';'))}
  await open('/livros')
+ if(width<600){
+   const dock=p.getByRole("navigation",{name:"Navegação rápida"});
+   assert(await dock.isVisible())
+   for (const item of await dock.locator("a,button").all()){
+    const dim=await item.evaluate(e=>[parseFloat(getComputedStyle(e).fontSize),e.offsetHeight,e.scrollWidth-e.clientWidth])
+    assert(dim[0]>=14&&dim[1]>=44&&dim[2]<=1,"dock "+JSON.stringify(dim))
+   }
+ }
+ assert.equal(await p.locator("article").count(),7)
  let btn=p.getByRole("button",{name:"Adicionar à sacola"}).first()
  await btn.click()
  await p.getByRole("dialog").getByText("Continuar comprando").click()
  await open('/livros/ave-mulher')
  await p.getByRole("button",{name:"Adicionar à sacola"}).click()
  await p.getByRole("dialog").getByText("Sua sacola tem 2 exemplares.",{exact:false}).waitFor()
- await open('/livros')
+ await p.getByRole("dialog").getByText("Continuar comprando").click()
+ await p.waitForURL(/livros#obra-ave-mulher$/)
  await p.getByRole('button',{name:'Adicionar à sacola'}).nth(1).click()
- await p.getByRole("dialog").getByText("Finalizar solicitação").waitFor()
-
- await open('/checkout')
+ await p.getByRole("dialog").getByText("Ir para a sacola").click()
+ await p.waitForURL(/checkout$/)
+ await p.getByText("1080 g",{exact:true}).waitFor()
  await p.getByText(/201,70/).first().waitFor()
  await p.getByRole('button',{name:/Diminuir quantidade de Ave/}).click()
  await p.getByText(/138,80/).first().waitFor()
+ await p.getByText("780 g",{exact:true}).waitFor()
  await p.reload();await p.getByText(/138,80/).first().waitFor()
  await p.getByRole('button',{name:/Prosseguir/}).click()
  await p.getByText('Seus dados para contato').waitFor()
@@ -32,6 +43,7 @@ for(const width of [360,390,430,1366]){
   const payload=route.request().postDataJSON()
   assert.equal(payload.email,"teste@example.invalid")
   assert.equal(payload.consentimento,true)
+  assert.equal(payload.itens[0].preco,6290)
   assert.equal(intercepted.length,0)
   registrations++
   if(width===390&&registrations===1)return route.fulfill({status:503,json:{erro:"Registro indisponível"}})
@@ -40,6 +52,7 @@ for(const width of [360,390,430,1366]){
  await p.route("**/api/suporte",route=>route.fulfill({json:{whatsapp:width===430?null:"5541999990000"}}))
  await p.route("https://wa.me/**",route=>{intercepted.push(route.request().url());return route.fulfill({status:204})})
  await p.locator("input[name=nome]").fill("Bianca Exemplo")
+ if(width<600)assert.equal(await p.locator(".mobile-dock").isVisible(),false)
  await p.locator("input[name=email]").fill("teste@example.invalid")
  await p.locator("input[name=cep]").fill("80010001")
  await p.getByRole("button",{name:/Revisar solicitação/}).click()

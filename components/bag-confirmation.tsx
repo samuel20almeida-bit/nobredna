@@ -31,8 +31,8 @@ export function AddToBag({ title, price, quantity, total, onAdd, disabled, label
       </div>
       <h2 className="mt-4 text-3xl leading-tight text-vinho">{title}</h2>
       <p className="mt-2 flex justify-between gap-3"><span>{added} {added===1?"exemplar":"exemplares"}</span><strong>{formatBRL(added*price)}</strong></p>
-      <p className="my-5 border-t border-ink/15 pt-4 text-sm text-ink/80">Sua sacola tem {total} {total===1?"exemplar":"exemplares"}. {live?"Confira o frete antes de pagar.":"A editora confirma o frete e a disponibilidade. Sem cobrança pelo site."}</p>
-      <Link href="/checkout" onClick={close} className="flex min-h-12 items-center justify-center rounded-xl bg-vinho px-4 font-semibold text-white">{live?"Finalizar compra":"Finalizar solicitação"}</Link>
+      <p className="my-5 border-t border-ink/15 pt-4 text-sm text-ink/80">Sua sacola tem {total} {total===1?"exemplar":"exemplares"}. {live?"Confira o frete antes de pagar.":"Combine o frete e o pagamento com a editora pelo WhatsApp."}</p>
+      <Link href="/checkout" onClick={close} className="flex min-h-12 items-center justify-center rounded-xl bg-vinho px-4 font-semibold text-white">{live?"Finalizar compra":"Ir para a sacola"}</Link>
       {back?<Link className="mt-2 flex min-h-12 items-center justify-center font-medium text-vinho underline" href={back} onClick={close}>Continuar comprando</Link>:
         <button type="button" className="mt-2 min-h-12 w-full font-medium text-vinho underline" onClick={close}>Continuar comprando</button>}
     </dialog>

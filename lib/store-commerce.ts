@@ -11,7 +11,7 @@ export function commerceClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!url || !key) throw new Error("Loja ainda não configurada.");
-  return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
+  return createClient(url, key, { global:{fetch:(input,init)=>fetch(input,{...init,cache:"no-store"})}, auth: { autoRefreshToken: false, persistSession: false } });
 }
 
 export async function releaseExpiredReservations(): Promise<{ released: number; awaiting_reconciliation: number }> {
@@ -90,4 +90,3 @@ export async function releaseUnsubmittedOrder(orderId: string): Promise<boolean>
   if (result.error) throw new Error("Não foi possível cancelar a reserva.");
   return result.data === true;
 }
-
