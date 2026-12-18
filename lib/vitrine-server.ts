@@ -6,9 +6,14 @@ import {catalogoConsulta} from "./catalogo-consulta";
 import {montarVitrine,type Livro,type Produto} from "./vitrine";
 import {validModicoRates} from "./registro-modico";
 
-// No production fallback to sample data. Filtering happens before any row is returned.
+import {liveStoreEnabled} from "./store-public";
+
+// Explicit cutover. Never use a draft, or restore an archived book on a database failure.
+export function painelAtivo(){
+ return liveStoreEnabled()||process.env.NOBREDNA_CATALOGO_PAINEL==="true";
+}
 export const vitrine=cache(async ():Promise<Livro[]>=>{
- if(process.env.VERCEL_ENV!=="production")return catalogoConsulta.map(o=>({...o,estoque:12}));
+ if(!painelAtivo()||process.env.VERCEL_ENV!=="production")return catalogoConsulta.map(o=>({...o,estoque:12,confirmar:true}));
  if(!dedicatedProductionDatabase(process.env))throw Error("Loja indisponível");
  const db=commerceClient();
  const {data,error}=await db.from("store_products")

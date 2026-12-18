@@ -21,7 +21,7 @@ export function ConsultaButton({obra,detail=false}:{obra:Livro;detail?:boolean})
  const left=Math.min(max-existing,online?30-count:12);
  const soldOut=obra.estoque===0;
  return <div className="space-y-3">
-  <p className={"text-sm font-medium "+(soldOut?"text-amber-900":"text-emerald-900")}>{soldOut?(online?"Esgotado":"Sem estoque · consulte a reposição"):obra.estoque<=3?"Últimos exemplares":"Em estoque"}</p>
+  <p className={"text-sm font-medium "+(obra.confirmar?"text-ink/75":soldOut?"text-amber-900":"text-emerald-900")}>{obra.confirmar?"Disponibilidade a confirmar":soldOut?(online?"Esgotado":"Sem estoque · consulte a reposição"):obra.estoque<=3?"Últimos exemplares":"Em estoque"}</p>
   {detail&&left>0&&<div className="flex items-center gap-4"><span className="text-sm text-ink/75">Quantidade</span><div className="inline-flex items-center rounded-xl border border-khaki-ink/25"><button type="button" aria-label="Diminuir quantidade" disabled={qty<=1} onClick={()=>setQty(n=>n-1)} className="grid h-11 w-11 place-items-center disabled:opacity-30"><Minus size={15}/></button><span className="w-8 text-center tabular-nums">{qty}</span><button type="button" aria-label="Aumentar quantidade" disabled={qty>=left} onClick={()=>setQty(n=>n+1)} className="grid h-11 w-11 place-items-center disabled:opacity-30"><Plus size={15}/></button></div></div>}
   <AddToBag live={online} title={obra.titulo} price={obra.precoCentavos} quantity={qty} total={count}
     back={detail?"/livros#obra-"+obra.slug:undefined} disabled={!ready||qty>left}

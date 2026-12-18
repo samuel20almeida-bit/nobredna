@@ -1,7 +1,7 @@
 import {catalogoConsulta, type ObraConsulta} from "./catalogo-consulta.ts";
 import type {StoreBook} from "./store-types";
 
-export type Livro = ObraConsulta & { estoque:number };
+export type Livro = ObraConsulta & { estoque:number; confirmar?:boolean };
 export type Produto = StoreBook & {weight_g:number};
 
 const chamadas:Record<string,string> = {
