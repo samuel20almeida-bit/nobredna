@@ -1,4 +1,4 @@
-export const adminOperations = ["saveFaq","signIn", "requestEmailAccess", "verifyEmailAccess", "signOut", "updateEditorialLead", "updatePostSale", "updateSupportNumber", "retryEditorialEmails", "updateAdminPassword", "saveProduct", "updateFulfillment", "retryNotifications", "reviewExpiredReservations", "saveProject", "updateStock", "updateModicoRates"] as const;
+export const adminOperations = ["saveShelf","saveFaq","signIn", "requestEmailAccess", "verifyEmailAccess", "signOut", "updateEditorialLead", "updatePostSale", "updateSupportNumber", "retryEditorialEmails", "updateAdminPassword", "saveProduct", "updateFulfillment", "retryNotifications", "reviewExpiredReservations", "saveProject", "updateStock", "updateModicoRates"] as const;
 export type AdminOperation = typeof adminOperations[number];
 
 export function isAdminOperation(value: unknown): value is AdminOperation {
@@ -12,6 +12,7 @@ export function validAdminDestination(value: unknown): value is string {
 // Validation errors leave the entered fields intact. Stale records and auth
 // failures still navigate to authoritative server state, never auto-retry.
 export const adminValidationMessages:Record<string,string>={
+ "casa-invalid":"Confira os textos e selecione uma imagem JPG, PNG ou WebP de até 2 MB. Para divulgar um lançamento, informe o título.",
  "faq-invalid":"Revise as perguntas e respostas. Preencha os dois campos, evite perguntas repetidas e mantenha ao menos uma pergunta.",
  "invalid-product":"Confira os campos do livro e os formatos informados.",
  "incomplete-product":"Para ativar o livro, preencha preço, sinopse, capa e peso com embalagem. As dimensões são opcionais no Registro Módico. Também é possível salvar como rascunho.",
@@ -45,5 +46,3 @@ export function sameOriginAdminRequest(origin: string | null, requestUrl: string
     return origin === url.origin;
   } catch { return false; }
 }
-
-

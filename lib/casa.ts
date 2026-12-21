@@ -1,141 +1,52 @@
-/**
- * A Casa, nas palavras dela.
- *
- * Tudo neste arquivo sai de "Entre Pérolas e Legados — A Filosofia de uma Casa
- * de Legados" (Nanda Almeida, NobreDNA Editorial, Curitiba, 2026), o livro de
- * marca que ela escreveu. Não é texto de site inventado por terceiro: é a voz
- * da fundadora, transcrita e recortada.
- *
- * Três decisões de vocabulário vêm dali e valem para o site inteiro:
- *
- *   Casa, não assessoria.  Ela tem um capítulo chamado "Uma Casa, não apenas
- *   uma editora", e a palavra "assessoria" não aparece nenhuma vez em 1116
- *   parágrafos. "Casa" aparece 56. Vai com maiúscula, como ela escreve.
- *
- *   NobreDNA, sem espaço.  42 ocorrências no livro, nenhuma da grafia com
- *   espaço no meio que o site usava até aqui.
- *
- *   Autora, no feminino.  "autora/autoras" aparece 23 vezes contra 9 de
- *   "autor/autores". Quem chega a esta Casa é, na esmagadora maioria, mulher.
- */
-
-export const CASA_NOME = "NobreDNA";
-export const CASA_LINHA = "Casa editorial";
-
-/** A epígrafe que abre o livro dela. */
-export const epigrafe = {
-  texto: "Se o Senhor não edificar a casa, em vão trabalham os que a edificam.",
-  referencia: "Salmo 127:1",
+import type {Livro} from "./vitrine";
+export type PickBook={group:string;line:string;art:string;hero:boolean;pick:boolean};
+export type Settings={ticker:string;books:Record<string,PickBook>;launch:null|{title:string;line:string;art:string}};
+export type Review={subject:string;reader:string;body:string;stars:number};
+export type Shelf={settings:Settings;reviews:Review[];available:boolean};
+export type Feedback={id:string;kind:"review"|"wait";status:string;subject:string;stars:number|null;reader:string|null;body:string|null;email:string|null;created_at:string};
+export const defaults:Settings={
+ ticker:"Conheça as escolhas da Casa\nEncontre sua próxima leitura\nDescubra a coleção Tantas Bênçãos",
+ launch:null,books:{}
 };
-
-/**
- * O manifesto, na íntegra e na ordem em que ela escreveu.
- * Onze linhas, todas começando por "Acreditamos".
- */
-export const manifesto = [
-  "toda história possui valor",
-  "escrever também é servir",
-  "livros preservam legados",
-  "excelência é uma forma de honra",
-  "pessoas sempre virão antes dos processos",
-  "nenhuma voz deve ser substituída, apenas fortalecida",
-  "beleza comunica cuidado",
-  "servir é um privilégio",
-  "a verdade nunca perde seu valor",
-  "Deus continua escrevendo histórias através de pessoas comuns",
-  "esta Casa permanecerá viva enquanto permanecer fiel à sua essência",
-];
-
-/**
- * Os sete pilares, na ordem do livro — e a ordem importa: a fé vem primeiro
- * porque, nas palavras dela, "antes de qualquer planejamento existiu uma
- * oração".
- */
-export type Pilar = {
-  id: string;
-  nome: string;
-  linha: string;
-  texto: string;
+const groups:Record<string,string>={
+ "ave-mulher":"Devocionais","noiva-apaixonada":"Devocionais",
+ "tantas-bencaos-1":"Tantas Bênçãos","tantas-bencaos-2":"Tantas Bênçãos","tantas-bencaos-3":"Tantas Bênçãos",
+ "ministerio-dos-excluidos":"Testemunhos","codigo-deos":"Saúde e bem-estar"
 };
-
-export const pilares: Pilar[] = [
-  {
-    id: "fe",
-    nome: "Fé",
-    linha: "Antes de qualquer planejamento existiu uma oração.",
-    texto:
-      "A fé não ocupa um espaço secundário nem aparece só na dificuldade: orienta decisões, define prioridades e ensina limites. Somos administradores de uma missão, não proprietários de um legado.",
-  },
-  {
-    id: "verdade",
-    nome: "Verdade",
-    linha: "Nenhuma confiança permanece onde a verdade é negociável.",
-    texto:
-      "Falamos com clareza, explicamos processos, reconhecemos limitações e assumimos erros. Preferimos a conversa difícil ao problema escondido atrás de um discurso confortável.",
-  },
-  {
-    id: "excelencia",
-    nome: "Excelência",
-    linha: "Excelência não é perfeccionismo. É cuidado.",
-    texto:
-      "Quando alguém confia sua história às nossas mãos, recebemos algo precioso. Cada revisão merece atenção, cada detalhe gráfico merece intenção, cada escolha editorial merece reflexão.",
-  },
-  {
-    id: "beleza",
-    nome: "Beleza",
-    linha: "A beleza comunica antes que qualquer palavra seja lida.",
-    texto:
-      "Não buscamos beleza por vaidade, mas porque ela prepara o coração para receber a mensagem. Assim como um jardim bem cuidado convida alguém a permanecer, um livro belo convida a entrar na história.",
-  },
-  {
-    id: "cuidado",
-    nome: "Cuidado",
-    linha: "Aquilo que Deus coloca em nossas mãos nunca é apenas um livro.",
-    texto:
-      "O cuidado transforma processos em relacionamentos: a reunião vira encontro, e a revisão vira gesto de respeito pela voz da autora. É decidir que ninguém será tratado como mais um projeto na agenda.",
-  },
-  {
-    id: "legado",
-    nome: "Legado",
-    linha: "Não escreva apenas para hoje. Escreva para quem ainda virá.",
-    texto:
-      "Um livro não termina quando é publicado — é ali que sua caminhada começa. Ele visitará casas que jamais conheceremos e consolará pessoas cujas lágrimas nunca veremos. As palavras deixam de ser expressão e passam a ser herança.",
-  },
-  {
-    id: "servico",
-    nome: "Serviço",
-    linha: "Competências impressionam. O cuidado permanece.",
-    texto:
-      "Servimos quando escutamos com atenção, quando respeitamos o tempo de uma autora, quando celebramos sua conquista como se fosse nossa e quando permanecemos presentes depois da entrega do livro.",
-  },
-];
-
-/**
- * A pergunta que abre um projeto nesta Casa.
- *
- * Está no capítulo "Por que existimos" e reorganiza sozinha a página de
- * publicação: o primeiro contato não é o envio de um arquivo, é uma conversa.
- */
-export const perguntaFundadora = {
-  errada: "Que livro você deseja escrever?",
-  certa: "Que legado Deus deseja preservar através da sua história?",
-};
-
-/** Como ela descreve o primeiro encontro. */
-export const primeiroEncontro = {
-  titulo: "O primeiro encontro",
-  linhas: [
-    "Toda história possui um primeiro capítulo. Na maioria das vezes, ele não começa com um manuscrito. Começa com uma conversa.",
-    "Nesse momento, nossa primeira responsabilidade não é oferecer respostas. É oferecer escuta.",
-    "Não acreditamos em encontros apressados. Acreditamos em conversas que constroem vínculos — porque projetos terminam e relacionamentos permanecem.",
-  ],
-};
-
-/** O que ela chama de "Uma Casa, não apenas uma editora". */
-export const porQueCasa = [
-  "Casas acolhem.",
-  "Casas escutam.",
-  "Casas preservam memórias.",
-  "Casas celebram conquistas.",
-  "Casas oferecem abrigo durante as tempestades.",
-];
+export function selection(s:Settings,b:Livro):PickBook{
+ if(Object.hasOwn(s.books,b.slug))return s.books[b.slug];
+ const original=Object.hasOwn(groups,b.slug);
+ return {group:original?groups[b.slug]:b.categoria,line:"",
+ art:original&&b.imagem==="/capas/"+b.slug+".webp"?"/livraria/"+b.slug+".webp":"",
+ hero:["ave-mulher","codigo-deos","noiva-apaixonada"].includes(b.slug),
+ pick:["ave-mulher","codigo-deos","tantas-bencaos-1"].includes(b.slug)};
+}
+export function highlights(s:Settings,books:Livro[],key:"hero"|"pick"){
+ const marked=books.filter(b=>selection(s,b)[key]);
+ const available=marked.filter(b=>b.estoque>0);
+ if(key==="hero")return available.length?available:books.filter(b=>b.estoque>0).slice(0,3);
+ return [...available,...marked.filter(b=>b.estoque===0)];
+}
+export function related(s:Settings,books:Livro[],current:Livro){
+ const score=(b:Livro)=>Number(selection(s,b).group===selection(s,current).group)*2+Number(b.estoque>0);
+ return books.filter(b=>b.slug!==current.slug).sort((a,b)=>score(b)-score(a)).slice(0,3);
+}
+export function parseContribution(value:unknown){
+ if(!value||typeof value!=="object")return null;
+ const v=value as Record<string,unknown>;
+ const field=(key:string)=>typeof v[key]==="string"?v[key].trim():"";
+ const subject=field("subject");
+ if(!subject||subject.length>140||v.consent!==true||v.website)return null;
+ if(v.kind==="wait"){
+  const email=field("email").toLowerCase();
+  if(email.length>254||!/^\S+@[^@\s]+\.[^@\s]+$/.test(email)||email.split("@").length!==2)return null;
+  return {kind:"wait" as const,subject,email};
+ }
+ const reader=field("reader"),body=field("body"),stars=v.stars;
+ if(v.kind!=="review"||reader.length<2||reader.length>50||body.length<5||body.length>900||typeof stars!=="number"||!Number.isInteger(stars)||stars<1||stars>5||/https?:|@|www\./i.test(reader+" "+body))return null;
+ return {kind:"review" as const,subject,reader,body,stars};
+}
+export function rating(reviews:Review[]){
+ if(!reviews.length)return null;
+ return (reviews.reduce((n,r)=>n+r.stars,0)/reviews.length).toFixed(1).replace(".",",");
+}

@@ -1,3 +1,7 @@
+import {settingsRow} from "./casa-server";
+import {vitrine} from "./vitrine-server";
+import {selection,defaults} from "./casa";
+import {commerceClient} from "./store-commerce";
 import {validFaq} from "./public-faq";
 import "server-only";
 
@@ -271,4 +275,52 @@ export async function saveFaq(form:FormData){
  if(!data||error)back("faq-error","configuracoes");
  revalidatePath("/publique");
  back("faq-saved","configuracoes");
+}
+
+export async function saveShelf(form:FormData){
+ const access=await getStoreAccess();
+ if(access.state!=="admin")back("denied");
+ const db=commerceClient();
+ const action=String(form.get("action")??"");
+ const id=String(form.get("id")??"");
+ const subject=String(form.get("slug")??"");
+ const finish=(code:string,focus=""):never=>redirect("/admin?aba=vitrine&mensagem="+code+(focus?"&ficha="+encodeURIComponent(focus):""));
+ if(["published","hidden","contacted","delete"].includes(action)){
+   if(!leadIdPattern.test(id))return finish("casa-invalid");
+   const change=action==="delete"?db.from("casa_feedback").delete().eq("kind","wait"):db.from("casa_feedback").update({status:action}).eq("kind",action==="contacted"?"wait":"review");
+   const {error,data}=await change.eq("id",id).eq("status",String(form.get("previous"))).select("id").maybeSingle();
+   return finish(error?"casa-error":!data?"casa-conflict":"casa-done","inbox");
+ }
+ const {settings,version}=await settingsRow();
+ if(form.get("version")!==String(version))return finish("casa-conflict");
+ const entry=(key:string)=>String(form.get(key)??"").trim();
+ const line=entry("line");
+ if(line.length>180)return finish("casa-invalid");
+ if(action==="ticker"){
+   const ticker=entry("ticker").split(/\r?\n/).map(t=>t.trim()).filter(Boolean);
+   if(!ticker.length||ticker.length>6||ticker.some(t=>t.length>95))return finish("casa-invalid");
+   settings.ticker=ticker.join("\n");
+ }else if(action==="book"||action==="launch"){
+   const book=action==="book"?(await vitrine()).find(b=>b.slug===subject):null;
+   if(action==="book"&&(!book||entry("group").length>55))return finish("casa-invalid");
+   if(action==="launch"&&form.has("enabled")&&(!entry("title")||entry("title").length>140))return finish("casa-invalid");
+   let art=book?selection(settings,book).art:settings.launch?.art||"";
+   if(form.has("remove"))art="";
+   if(book&&form.has("restore"))art=selection(defaults,book).art;
+   const file=form.get("cover_file");
+   if(file instanceof File&&file.size>0&&(book||form.has("enabled"))){
+     if(file.size>maxCoverBytes)return finish("casa-invalid");
+     const bytes=new Uint8Array(await file.arrayBuffer()),ext=coverExtension(file.type,bytes);
+     if(!ext)return finish("casa-invalid");
+     const path="covers/"+crypto.randomUUID()+"."+ext;
+     const bucket=access.client.storage.from("nobredna-covers");
+     if((await bucket.upload(path,bytes,{contentType:file.type,upsert:false})).error)return finish("cover-error");
+     art=bucket.getPublicUrl(path).data.publicUrl;
+   }
+   if(book){
+     settings.books[book.slug]={art,group:entry("group")||book.categoria,line,hero:form.has("hero"),pick:form.has("pick")};
+   }else settings.launch=form.has("enabled")?{title:entry("title"),line,art}:null;
+ }else return finish("casa-invalid");
+ const {error,data}=await db.from("casa_vitrine").update({settings,version:version+1}).eq("singleton",true).eq("version",version).select("version").maybeSingle();
+ return finish(error?"casa-error":data?"casa-saved":"casa-conflict",action==="book"?subject:action);
 }
