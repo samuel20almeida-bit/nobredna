@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import {Spotlight,Suggestions,Launch,Voices} from "@/components/casa-vitrine";
 import {shelf} from "@/lib/casa-server";
-import {highlights} from "@/lib/casa";
+import {highlights} from "@/lib/livraria";
 import "./livraria.css";
 import { LojaCatalogo } from "@/components/loja-catalogo";
 import {vitrine} from "@/lib/vitrine-server";

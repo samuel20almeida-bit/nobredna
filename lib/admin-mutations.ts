@@ -1,6 +1,6 @@
 import {settingsRow} from "./casa-server";
 import {vitrine} from "./vitrine-server";
-import {selection,defaults} from "./casa";
+import {selection,defaults} from "./livraria";
 import {commerceClient} from "./store-commerce";
 import {validFaq} from "./public-faq";
 import "server-only";

@@ -1,7 +1,7 @@
 import "server-only";
 import {commerceClient} from "./store-commerce";
 import {dedicatedProductionDatabase} from "./store-guard";
-import {defaults,type Settings,type Shelf} from "./casa";
+import {defaults,type Settings,type Shelf} from "./livraria";
 export async function settingsRow(){
  const {data,error}=await commerceClient().from("casa_vitrine").select("version,settings").eq("singleton",true).abortSignal(AbortSignal.timeout(4500)).single();
  if(error||!data)throw Error("casa_settings");

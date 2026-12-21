@@ -8,7 +8,7 @@ import { formatBRL } from "@/lib/format";
 import "../livraria.css";
 import {Gallery,Suggestions,Voices,Score} from "@/components/casa-vitrine";
 import {shelf} from "@/lib/casa-server";
-import {related} from "@/lib/casa";
+import {related} from "@/lib/livraria";
 import { ConsultaButton } from "@/components/loja-catalogo";
 type Params={params:Promise<{slug:string}>};
 export async function generateMetadata({params}:Params):Promise<Metadata>{const {slug}=await params;const obra=(await vitrine()).find(b=>b.slug===slug);return {title:obra?.titulo||"Livro não encontrado",description:obra?.descricao}}

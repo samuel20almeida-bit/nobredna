@@ -1,6 +1,6 @@
 "use client";
 import {Artwork,Score} from "./casa-vitrine";
-import {selection,type Shelf} from "@/lib/casa";
+import {selection,type Shelf} from "@/lib/livraria";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";

@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {selection,highlights,related,parseContribution,rating,defaults} from "../lib/casa.ts";
+import {selection,highlights,related,parseContribution,rating,defaults} from "../lib/livraria.ts";
 import {catalogoConsulta} from "../lib/catalogo-consulta.ts";
 const books=catalogoConsulta.map(b=>({...b,estoque:["ave-mulher","codigo-deos"].includes(b.slug)?5:0}));
 test("Artwork covers all seven originals and never overrides a replaced cover",()=>{

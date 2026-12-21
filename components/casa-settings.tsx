@@ -3,7 +3,7 @@ import {AdminMutationForm,AdminSubmit} from "./admin-feedback";
 import {AdminHeading} from "./admin-shell";
 import {vitrine} from "@/lib/vitrine-server";
 import {settingsRow} from "@/lib/casa-server";
-import {selection,type Feedback} from "@/lib/casa";
+import {selection,type Feedback} from "@/lib/livraria";
 import {commerceClient} from "@/lib/store-commerce";
 
 function Photo({url}:{url:string}){

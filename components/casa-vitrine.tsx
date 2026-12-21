@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {useEffect,useRef,useState,type FormEvent} from "react";
 import {chamada,type Livro} from "@/lib/vitrine";
-import {selection,highlights,rating,type Shelf,type Review,type Settings} from "@/lib/casa";
+import {selection,highlights,rating,type Shelf,type Review,type Settings} from "@/lib/livraria";
 import {formatBRL} from "@/lib/format";
 
 export function Artwork({book,settings,priority=false,original=false,swap=false}:{book:Livro;settings:Settings;priority?:boolean;original?:boolean;swap?:boolean}){
