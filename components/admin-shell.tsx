@@ -8,6 +8,7 @@ export const adminTabs = [
   {id:"interessados",label:"Atendimentos",icon:"people"},
   {id:"projetos",label:"Projetos",icon:"feather"},
   {id:"livros",label:"Meus livros",icon:"book"},
+  {id:"vitrine",label:"Vitrine",icon:"feather"},
   {id:"estoque",label:"Estoque",icon:"bag"},
   {id:"pedidos",label:"Pedidos",icon:"bag"},
   {id:"pos-venda",label:"Pós-venda",icon:"support"},
@@ -15,7 +16,7 @@ export const adminTabs = [
 ] as const;
 export type AdminTab=typeof adminTabs[number]["id"]|"notificacoes";
 
-const primary=adminTabs.filter(item=>["visao","livros","estoque","configuracoes"].includes(item.id));
+const primary=adminTabs.filter(item=>["visao","livros","estoque","vitrine","configuracoes"].includes(item.id));
 const extra=adminTabs.filter(item=>!primary.some(p=>p.id===item.id));
 
 export function AdminIcon({kind,size=20}:{kind:string;size?:number}){
@@ -46,7 +47,7 @@ export function AdminShell({tab,email,children,help}:{tab:AdminTab;email:string;
         <summary className="cursor-pointer p-3 text-sm font-medium text-vinho">Histórico e atendimento</summary>
         {extra.map(item=><AdminNavLink key={item.id} href={"/admin?aba="+item.id} active={tab===item.id}><AdminIcon kind={item.icon}/>{item.label}</AdminNavLink>)}
       </details>
-      <nav aria-label="Menu rápido" className="admin-dock fixed inset-x-0 bottom-0 z-[55] grid grid-cols-5 gap-1 border-t border-ink/10 bg-[#fffdf9] px-1 pt-1 lg:hidden">{primary.map(item=><AdminNavLink key={item.id} href={item.id==="visao"?"/admin":"/admin?aba="+item.id} active={tab===item.id} dock><AdminIcon kind={item.icon}/><span>{item.id==="configuracoes"?"Ajustes":item.id==="visao"?"Início":item.id==="livros"?"Livros":item.label}</span></AdminNavLink>)}<AdminMoreMenu active={extra.some(item=>item.id===tab)}>{extra.map(item=><AdminNavLink key={item.id} href={"/admin?aba="+item.id} active={tab===item.id}><AdminIcon kind={item.icon}/>{item.label}</AdminNavLink>)}</AdminMoreMenu></nav>
+      <nav aria-label="Menu rápido" className="admin-dock fixed inset-x-0 bottom-0 z-[55] grid grid-cols-5 gap-1 border-t border-ink/10 bg-[#fffdf9] px-1 pt-1 lg:hidden">{primary.filter(item=>item.id!=="configuracoes").map(item=><AdminNavLink key={item.id} href={item.id==="visao"?"/admin":"/admin?aba="+item.id} active={tab===item.id} dock><AdminIcon kind={item.icon}/><span>{item.id==="visao"?"Início":item.id==="livros"?"Livros":item.label}</span></AdminNavLink>)}<AdminMoreMenu active={tab==="configuracoes"||extra.some(item=>item.id===tab)}>{[...primary.filter(i=>i.id==="configuracoes"),...extra].map(item=><AdminNavLink key={item.id} href={"/admin?aba="+item.id} active={tab===item.id}><AdminIcon kind={item.icon}/>{item.label}</AdminNavLink>)}</AdminMoreMenu></nav>
       <div className="mt-auto hidden border-t border-ink/10 p-5 lg:block"><div className="mb-4 flex items-center gap-3"><div className="grid size-9 shrink-0 place-items-center rounded-full bg-vinho/10 font-semibold text-vinho">{email.charAt(0).toUpperCase()}</div><div className="min-w-0"><p className="text-sm font-semibold">Administradora</p><p className="truncate text-xs text-ink/60" title={email}>{email}</p></div></div><Link href="/" className="flex min-h-11 items-center justify-between rounded-lg border border-ink/10 px-3 text-sm text-vinho">Abrir site público <AdminIcon kind="arrow" size={16}/></Link><AdminMutationForm operation="signOut"><AdminSubmit className="mt-2 flex min-h-11 w-full items-center gap-2 px-3 text-sm text-ink/65" pendingText="Saindo…"><AdminIcon kind="logout" size={18}/> Sair da conta</AdminSubmit></AdminMutationForm></div>
     </aside>
     <div className="min-w-0"><header className="flex min-h-16 items-center justify-between gap-4 border-b border-ink/10 bg-[#fffdf9] px-5 lg:px-9"><p className="text-xs text-ink/60"><span className="hidden sm:inline">Painel da Casa / </span><span className="font-semibold text-vinho">{tab==="notificacoes"?"Notificações":adminTabs.find(item=>item.id===tab)?.label}</span></p><div className="flex shrink-0 items-center gap-2"><Link href="/admin?aba=notificacoes" aria-label="Central de notificações" aria-current={tab==="notificacoes"?"page":undefined} className={"flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold "+(tab==="notificacoes"?"bg-vinho text-white":"border border-vinho/20 text-vinho")}><AdminIcon kind="bell" size={18}/><span className="hidden sm:inline">Notificações</span></Link>{help}<AdminMutationForm operation="signOut" className="lg:hidden"><AdminSubmit className="admin-secondary px-2" pendingText="Saindo…"><AdminIcon kind="logout" size={17}/><span className="sr-only">Sair</span></AdminSubmit></AdminMutationForm></div></header><div className="mx-auto max-w-[1500px] px-4 py-7 sm:px-7 lg:px-9 lg:py-9">{children}</div></div>

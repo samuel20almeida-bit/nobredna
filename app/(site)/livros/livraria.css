@@ -1,0 +1,72 @@
+.nd-store {background:#fbf7ef; overflow-wrap:anywhere}
+.nd-stage {padding-top:72px;color:#fff8eb;background:radial-gradient(ellipse at 72% 48%,#903744 0%,transparent 51%),linear-gradient(120deg,#46111e,#621624 70%,#42121a);overflow:hidden}
+.nd-ribbon {display:flex;position:relative;align-items:center;height:42px;color:#f7e4bf;background:#310a123b;border-block:1px solid #dcb67c50;font:500 11px/1.4 var(--font-inter),sans-serif;text-transform:uppercase;letter-spacing:.15em;white-space:nowrap}
+.nd-loop {display:flex;width:max-content;animation:nd-slide 105s linear infinite}
+.nd-loop b {display:inline-block;margin:0 30px;color:#d1ad74}
+.nd-motion {position:absolute;right:0;top:0;width:48px;height:100%;background:#49101c;color:#fff2db;box-shadow:-15px 0 18px #49101c;font-size:15px}
+.nd-stage[data-stop=true] .nd-loop,.nd-loop:hover {animation-play-state:paused}
+@keyframes nd-slide {to{transform:translateX(-50%)}}
+.nd-stage-inner {display:grid;max-width:1180px;margin:auto;padding:48px 48px 44px;grid-template-columns:1.18fr 1fr;grid-template-rows:1fr auto;gap:36px 7%;align-items:center}
+.nd-kicker {font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#f0d4a3;font-weight:600}
+.nd-kicker span {padding:0 9px}
+.nd-title {font-size:clamp(3.35rem,6.4vw,5.8rem);line-height:.99;margin:24px 0 12px;letter-spacing:-.038em;text-wrap:balance}
+.nd-creator {font:italic 1.45rem/1.22 var(--font-cormorant),Georgia,serif;color:#f6dba8}
+.nd-desc {max-width:445px;font-size:1.04rem;line-height:1.6;color:#faebdf;margin-top:24px}
+.nd-actions,.nd-controls {display:flex;align-items:center;flex-wrap:wrap;gap:24px;font-size:14px;font-weight:500}
+.nd-actions {margin-top:30px}
+.nd-actions a {display:inline-flex;align-items:center;min-height:46px}
+.nd-actions a:last-child {text-decoration:underline;text-underline-offset:5px}
+.nd-actions .nd-cta {border-radius:99px;background:#fff4de;color:#571320;padding:14px 22px;gap:15px;font-weight:600}
+.nd-cta span {font-size:1.2rem;line-height:1}
+.nd-cta:hover {background:white}
+.nd-controls {font-size:12px;color:#fae6c4;font-variant-numeric:tabular-nums;gap:16px}
+.nd-controls button {height:44px;width:44px;border-radius:50%;border:1px solid #e7c8937d;font-size:20px}
+.nd-controls button:hover {background:#ffffff16}
+.nd-controls i {margin:0 7px;color:#d9b579}
+.nd-portrait {grid-area:1/2/3/3;position:relative;justify-self:center;display:block;width:min(100%,375px);padding:9px;border:1px solid #d7b785a6;border-radius:48% 48% 6px 6px / 29% 29% 6px 6px;box-shadow:0 22px 60px -25px #20040db0;background:#4c0f1a}
+.nd-portrait:after {content:"✦";position:absolute;top:-21px;left:calc(50% - 16px);color:#edcc95;font-size:26px;width:32px;background:#641b28;text-align:center;border-radius:99px}
+.nd-art {display:block;position:relative;isolation:isolate;overflow:hidden;background:#efe2d1;aspect-ratio:4/5}
+.nd-art img {object-fit:cover;object-position:50% 48%;transition:opacity .45s ease}
+.nd-flat img,.nd-wide img,.nd-art .nd-alternate {object-fit:contain}
+.nd-art .nd-alternate,.nd-flat img {padding:6%;background:linear-gradient(123deg,#f3e6d5,#fff9ee 55%,#e7d5c0)}
+.nd-art .nd-alternate {opacity:0}
+@media(hover:hover){.nd-swap:hover .nd-alternate{opacity:1}}
+.nd-portrait .nd-art {border-radius:inherit;aspect-ratio:3/4}
+.nd-portrait .nd-flat img {padding-top:19%}
+.nd-gallery .nd-art {border-radius:18px;aspect-ratio:auto;max-height:680px}
+.nd-gallery .nd-art img {height:auto!important;position:relative!important;max-height:680px;object-fit:contain}
+.nd-section {max-width:1180px;margin:auto;padding:54px 40px}
+.nd-section+.nd-section {padding-top:8px}
+.nd-section h2 {font-size:clamp(2.25rem,4vw,3.25rem);line-height:1.08;margin:10px 0 24px;color:#631a25}
+.nd-recs,.nd-quotes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.nd-rec {display:flex;align-items:center;gap:16px;border-top:1px solid #9a724757;padding:18px 0}
+.nd-rec .nd-art {width:32%;flex-shrink:0;border-radius:6px;box-shadow:0 8px 16px -9px #53331b66}
+.nd-rec h3 {font-size:1.65rem;line-height:1.04;color:#631a25}
+.nd-rec p,.nd-rec strong {font-size:13px;display:block;margin-top:9px}
+.nd-rec strong {color:#6b1e2b;font-weight:600}
+.nd-rec:hover h3 {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.nd-chip {border:1px solid #631a254a;color:#631a25;padding:9px 16px;border-radius:99px;min-height:44px;font-size:14px}
+.nd-chip[aria-pressed=true] {background:#631a25;color:#fffaf4}
+.nd-chip:disabled {opacity:.6}
+.nd-launch {display:flex;align-items:center;justify-content:space-around;padding:32px;gap:34px;background:#efe2d4;border-radius:20px}
+.nd-launch img {max-width:42%}
+.nd-quotes blockquote {border-top:1px solid #b29260;padding:18px 0}
+.nd-quotes p {font:1.45rem/1.35 var(--font-cormorant),Georgia,serif;margin:12px 0}
+.nd-quotes footer {font-size:14px;color:#631a25}
+.nd-form {max-width:520px;display:grid;gap:14px;justify-items:start;font-size:14px;padding-top:16px}
+.nd-form label {width:100%}
+.nd-form input:not([type=checkbox]),.nd-form textarea {display:block;border:1px solid #84584e55;border-radius:12px;background:white;width:100%;font-size:16px;padding:12px;margin-top:6px}
+#avaliacoes {scroll-margin-top:78px}
+@media(max-width:940px){.nd-stage-inner{padding:38px 28px;gap:24px}.nd-recs,.nd-quotes{grid-template-columns:repeat(2,minmax(0,1fr))}.nd-section{padding:38px 24px}}
+@media(max-width:767px){
+ .nd-stage{padding-top:64px}.nd-ribbon{height:44px;font-size:10px}
+ .nd-stage-inner{display:flex;flex-direction:column;gap:16px;text-align:center;padding:28px 18px 24px}
+ .nd-portrait{order:-1;width:clamp(155px,47vw,225px);padding:5px}
+ .nd-kicker{font-size:10px;letter-spacing:.13em}
+ .nd-title{font-size:clamp(2.4rem,10vw,3.4rem);margin:10px 0 6px}
+ .nd-creator{font-size:1.15rem}.nd-desc{font-size:14px;margin:12px auto 0;line-height:1.45}
+ .nd-actions{justify-content:center;gap:14px;margin-top:16px;font-size:13px}.nd-actions .nd-cta{padding:12px 15px;gap:7px}
+ .nd-recs,.nd-quotes{grid-template-columns:minmax(0,1fr);gap:0}.nd-rec .nd-art{width:88px}
+ .nd-launch{flex-direction:column;padding:20px}.nd-launch img{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){.nd-loop{animation:none}.nd-art img{transition:none}}

@@ -69,7 +69,7 @@ export function AdminMutationForm({operation,children,className,recordVersion}:{
     setConfirmation(null);
     try{
       const cover=data.get("cover_file");
-      const timeout=operation==="saveProduct" && cover instanceof File && cover.size>0 ? 45000 : 15000;
+      const timeout=(operation==="saveProduct"||operation==="saveShelf") && cover instanceof File && cover.size>0 ? 45000 : 15000;
       const response=await fetch("/admin/mutation",{
         method:"POST",body:data,credentials:"same-origin",headers:{Accept:"application/json"},
         signal:AbortSignal.timeout(timeout),redirect:"error",cache:"no-store"

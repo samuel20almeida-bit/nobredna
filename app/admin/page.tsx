@@ -1,5 +1,6 @@
 import {AdminLogin} from "@/components/admin-login";
 import {codeNotices} from "@/lib/admin-code-copy";
+import {CasaSettings} from "@/components/casa-settings";
 import {FaqSettings} from "@/components/faq-settings";
 import {ShopOverview,StockTab} from "@/components/shop-overview";
 import type { Metadata } from "next";
@@ -52,6 +53,10 @@ const messages: Record<string, string> = {
   "project-saved":"Projeto editorial salvo.",
   "login-error": "Não foi possível entrar. Confira seu e-mail e senha.",
   ...codeNotices,
+  "casa-saved":"Vitrine atualizada. Confira as mudanças na livraria.",
+  "casa-done":"Registro atualizado.",
+  "casa-conflict":"As informações mudaram. Confira a versão atual antes de salvar novamente.",
+  "casa-error":"Não conseguimos salvar a alteração. Confira os dados e tente novamente.",
   "post-sale-saved":"Atendimento de pós-venda atualizado.",
   "post-sale-error":"Não foi possível salvar o atendimento. Confira os campos e tente novamente.",
   "post-sale-response-required":"Registre a primeira resposta ao cliente antes de concluir o atendimento.",
@@ -146,6 +151,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   const banner=notice&&<div role="status" className="mb-5 rounded-xl border border-vinho/15 bg-white p-4 text-sm text-vinho">{notice}{mensagem==="maintenance-saved" && /^\d{1,6}$/.test(liberadas??"") && /^\d{1,6}$/.test(revisao??"") && <p className="mt-1">Reservas liberadas: {liberadas} · Aguardam conciliação: {revisao}.</p>}</div>;
   const wrap=(content:React.ReactNode)=><AdminShell tab={tab} email={access.user.email??""} help={<AdminHelpShortcut/>}>{banner}<Suspense key={tab+":"+(origem??"")+":"+(status??"")+":"+(busca??"")+":"+(pagina??"")+":"+(foco??"")+":"+(ficha??"")+":"+(modo??"")+":"+(periodo??"")} fallback={<div role="status" className="admin-card p-6"><p className="text-sm font-medium text-vinho">Carregando informações…</p><div className="mt-4 h-24 animate-pulse rounded-xl bg-almond-deep motion-reduce:animate-none"/></div>}>{content}</Suspense></AdminShell>;
+  if(tab==="vitrine")return wrap(<CasaSettings focus={ficha}/>);
   if(tab==="estoque")return wrap(<StockTab client={access.client}/>);
   if(tab==="visao"&&!foco)return wrap(<ShopOverview client={access.client}/>);
   if(tab==="visao"||tab==="notificacoes")return wrap(<AdminDailyOverview client={access.client} notifications={tab==="notificacoes"} focus={foco} page={pagina}/>);

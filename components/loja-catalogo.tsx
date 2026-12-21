@@ -1,4 +1,6 @@
 "use client";
+import {Artwork,Score} from "./casa-vitrine";
+import {selection,type Shelf} from "@/lib/livraria";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -29,14 +31,17 @@ export function ConsultaButton({obra,detail=false}:{obra:Livro;detail?:boolean})
   {existing>0&&<Link href="/checkout" className="flex min-h-11 items-center justify-center rounded-xl border border-vinho/35 px-4 text-sm text-vinho" aria-live="polite">{existing} {existing===1?"exemplar":"exemplares"} na sacola · {online?"Finalizar compra":"Ver sacola"}</Link>}
  </div>
 }
-export function LojaCatalogo({books}:{books:Livro[]}){
+export function LojaCatalogo({books,shelf}:{books:Livro[];shelf:Shelf}){
+ const [group,setGroup]=useState("");
+ const groups=Array.from(new Set(books.map(b=>selection(shelf.settings,b).group).filter(Boolean)));
  const {search,setSearch,count:requests}=useConsultationCart();const store=useStoreCart(),count=store.enabled?store.count:requests;
- const obras=books.filter(o=>`${o.titulo} ${o.categoria} ${o.autoria}`.normalize("NFD").replace(/\p{Diacritic}/gu,"").toLowerCase().includes(search.normalize("NFD").replace(/\p{Diacritic}/gu,"").toLowerCase().trim()));
+ const obras=books.filter(o=>!group||selection(shelf.settings,o).group===group).filter(o=>`${selection(shelf.settings,o).group} ${o.titulo} ${o.categoria} ${o.autoria}`.normalize("NFD").replace(/\p{Diacritic}/gu,"").toLowerCase().includes(search.normalize("NFD").replace(/\p{Diacritic}/gu,"").toLowerCase().trim()));
  return <section id="catalogo" className="editorial-paper py-12 lg:py-20"><div className="mx-auto max-w-[1180px] px-6 lg:px-10">
  <div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="mt-3 text-4xl text-vinho lg:text-5xl">Encontre sua próxima leitura.</h2><p className="mt-3 max-w-xl text-ink/75">Busque por título, autoria ou tema. Toque na capa para ler a sinopse completa.</p></div><Link href="/checkout" className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-vinho/30 px-4 text-vinho"><Bag size={20}/> Minha sacola ({count})</Link></div>
  <label className="mt-7 block max-w-md"><span className="sr-only">Buscar livros</span><input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar por título, autoria ou categoria" className="min-h-12 w-full rounded-xl border border-khaki-ink/30 bg-almond-lift px-4 text-ink"/></label>
+ <div className="mt-4 flex flex-wrap gap-2" aria-label="Coleções">{["",...groups].map(g=><button key={g} type="button" className="nd-chip" aria-pressed={group===g} onClick={()=>setGroup(g)}>{g||"Todos"}</button>)}</div>
  <p className="mt-4 text-sm text-khaki-ink" role="status">{obras.length} {obras.length===1?"título encontrado":"títulos encontrados"}</p>
- <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{obras.map(obra=><article id={"obra-"+obra.slug} key={obra.slug} className="editorial-card flex flex-col overflow-hidden"><Link href={`/livros/${obra.slug}`} aria-label={`Ver detalhes de ${obra.titulo}`}><ObraCover obra={obra}/></Link><div className="flex flex-1 flex-col p-5 sm:p-7"><p className="label">{obra.categoria}</p><Link href={`/livros/${obra.slug}`} className="mt-2 text-vinho"><h3 className="text-3xl">{obra.titulo}</h3></Link><p className="mt-2 text-sm text-ink/70">{obra.autoria}</p><p className="mt-3 flex-1 leading-relaxed text-ink/85">{chamada(obra)}</p><p className="my-5 border-t border-khaki-ink/20 pt-4 text-xl font-semibold text-vinho">{formatBRL(obra.precoCentavos)}</p><ConsultaButton obra={obra}/><Link href={`/livros/${obra.slug}`} className="mt-2 flex min-h-11 items-center justify-center text-sm text-vinho underline underline-offset-4">Ver detalhes do livro</Link></div></article>)}</div>
- {obras.length===0&&<div className="editorial-card mt-5 p-6">{books.length?"Nenhum título encontrado.":"Ainda não há títulos publicados."} {books.length>0&&<button onClick={()=>setSearch("")} className="text-vinho underline">Limpar busca</button>}</div>}
+ <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{obras.map(obra=><article id={"obra-"+obra.slug} key={obra.slug} className="editorial-card flex flex-col overflow-hidden"><Link href={`/livros/${obra.slug}`} aria-label={`Ver detalhes de ${obra.titulo}`}><Artwork book={obra} settings={shelf.settings} swap/></Link><div className="flex flex-1 flex-col p-5 sm:p-7"><p className="label">{obra.categoria}</p><Link href={`/livros/${obra.slug}`} className="mt-2 text-vinho"><h3 className="text-3xl">{obra.titulo}</h3></Link><p className="mt-2 text-sm text-ink/70">{obra.autoria}</p><Score reviews={shelf.reviews.filter(r=>r.subject===obra.slug)}/><p className="mt-3 flex-1 leading-relaxed text-ink/85">{chamada(obra)}</p><p className="my-5 border-t border-khaki-ink/20 pt-4 text-xl font-semibold text-vinho">{formatBRL(obra.precoCentavos)}</p><ConsultaButton obra={obra}/><Link href={`/livros/${obra.slug}`} className="mt-2 flex min-h-11 items-center justify-center text-sm text-vinho underline underline-offset-4">Ver detalhes do livro</Link></div></article>)}</div>
+ {obras.length===0&&<div className="editorial-card mt-5 p-6">{books.length?"Nenhum título encontrado.":"Ainda não há títulos publicados."} {books.length>0&&<button onClick={()=>{setSearch("");setGroup("")}} className="text-vinho underline">Limpar busca</button>}</div>}
  <p className="mt-5 text-sm text-ink/65">{store.enabled?"Confira a entrega na sacola antes de pagar.":"A editora confirma frete, disponibilidade e pagamento pelo WhatsApp."}</p></div></section>
 }

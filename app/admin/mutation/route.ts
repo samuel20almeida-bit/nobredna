@@ -5,6 +5,7 @@ import { isAdminOperation, sameOriginAdminRequest, validAdminDestination, type A
 export const dynamic = "force-dynamic";
 const headers = {"Cache-Control": "private, no-store"};
 const handlers: Record<AdminOperation, (form: FormData) => Promise<unknown>> = {
+  saveShelf: mutations.saveShelf,
   saveFaq: mutations.saveFaq,
   signIn: mutations.signIn,
   requestEmailAccess: mutations.requestEmailAccess,
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
   try { form = await request.formData(); } catch { return error(400); }
   const operation = form.get("_operation");
   if (!isAdminOperation(operation)) return error(400);
-  if(operation!=="saveProduct"&&length>128*1024)return error(413);
+  if(operation!=="saveProduct"&&operation!=="saveShelf"&&length>128*1024)return error(413);
   try {
     await handlers[operation](form);
     return error(500); // every operation must report its outcome explicitly

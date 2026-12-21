@@ -1,0 +1,36 @@
+const {chromium}=require("playwright-core"),assert=require("node:assert/strict");
+(async()=>{const chrome=(await import("@sparticuz/chromium")).default;
+ const browser=await chromium.launch({executablePath:await chrome.executablePath(),args:chrome.args.filter(t=>t!=="--single-process")});
+ try{for(const width of [320,390,768,1366]){
+ const p=await browser.newPage({viewport:{width,height:850},isMobile:width<600,hasTouch:true,reducedMotion:"reduce"});
+ p.setDefaultTimeout(10000);
+ const errors=[];p.on("pageerror",e=>errors.push(e.message));
+ const fit=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"overflow "+width);
+ const open=async route=>{await p.goto("http://localhost:3050"+route,{waitUntil:"networkidle"});await fit()};
+ await open("/livros");assert.equal(await p.locator("article").count(),7);
+ await p.getByRole("button",{name:"Próximo livro"}).click();
+ await p.locator(".nd-title").getByText("Noiva Apaixonada").waitFor({timeout:2500}).catch(async()=>assert.equal(await p.locator(".nd-title").textContent(),"Noiva Apaixonada"));
+ await p.getByRole("button",{name:"Tantas Bênçãos",exact:true}).click();assert.equal(await p.locator("article").count(),3);
+ await p.getByRole("button",{name:"Todos",exact:true}).click();
+ await p.getByRole("searchbox").fill("codigo");assert.equal(await p.locator("article").count(),1);
+ await p.getByRole("searchbox").fill("");
+ await p.locator("article .nd-art img:first-child").evaluateAll(list=>list.forEach(i=>i.loading="eager"));
+ await p.waitForFunction(()=>Array.from(document.querySelectorAll("article .nd-art img:first-child")).every(i=>i.naturalWidth>0&&i.src.includes("livraria")));
+ await fit();
+ await open("/livros/ave-mulher");
+ await p.getByText("Capa original",{exact:true}).click();
+ assert.ok((await p.locator(".nd-gallery img").getAttribute("src")).includes("capas"));
+ await p.getByText("Fotografia",{exact:true}).click();
+ assert.equal(await p.locator(".nd-rec").count(),3);
+ await p.locator("#avaliacoes summary").click();
+ await p.getByRole("button",{name:"5 estrelas"}).click();
+ await p.locator("[name=reader]").fill("Teste");
+ await p.locator("[name=body]").fill("Avaliação de teste");
+ await p.locator("[name=consent]").check();
+ let sent=false;
+ await p.route("**/api/livraria",r=>{const d=r.request().postDataJSON();sent=d.stars===5&&d.subject==="ave-mulher"&&d.consent;return r.fulfill({status:201,json:{ok:true}})});
+ await p.getByText("Enviar avaliação",{exact:true}).click();
+ await p.getByText(/aguarda moderação/).waitFor();assert.ok(sent);await fit();assert.deepEqual(errors,[]);
+ console.log("NOBRE_QA OK",width);await p.close();
+ }}finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)});
